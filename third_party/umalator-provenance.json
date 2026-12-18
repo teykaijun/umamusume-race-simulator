@@ -1,0 +1,246 @@
+{
+  "repository": "https://github.com/TheCing/uma-tools",
+  "commit": "57afc500ac3522d8f781506a21ebf860d07b830f",
+  "upstream_git_tree": "57afc500ac3522d8f781506a21ebf860d07b830f",
+  "upstream_committed_at": "2026-12-02T19:33:25Z",
+  "license": "GPL-3.0-or-later",
+  "modifications": "None to vendored files; native adapters are in simulation/.",
+  "compatibility_guards": [
+    {
+      "path": "uma-skill-tools/tools/make_skill_data.pl",
+      "sha256": "e0dc20592355f9cac271cacd23ff986465fb1464a2073c955db515690668a76d",
+      "bytes": 4490,
+      "git_blob_sha": "5c611143751e60f513400f01816ab22960b45acd"
+    },
+    {
+      "path": "tools/ingest-master-mdb.mjs",
+      "sha256": "a033fa4c4f9a2eddf28f1093200b45c915a56ba9ba307099a24bf1f4071678b5",
+      "bytes": 18668,
+      "git_blob_sha": "c1181c9df01d6bdc96f8540623247d42e5387576"
+    },
+    {
+      "path": "tools/lib/global-master.mjs",
+      "sha256": "96090712ced6ab93422aba6447ec89d62cdab1df6e82a878686f959ddb8f709e",
+      "bytes": 5349,
+      "git_blob_sha": "16f52b7d37093d4487fe5f9eba66e3e30141a2c2"
+    },
+    {
+      "path": "tools/lib/skill-data-rules.mjs",
+      "sha256": "41ea75a83dcc0a389eaf5fdfac6e275e3b86bd991c8e6ab41c4f1735f4804de2",
+      "bytes": 6347,
+      "git_blob_sha": "8b2674cc00c7b78fc57741b705704ba5b9f8e3f8"
+    },
+    {
+      "path": "tools/lib/global-data-sync.mjs",
+      "sha256": "1be1ce4af18be25a174fdbf5a42f0d48bb3224ae94b74fa26999b15409a0bee1",
+      "bytes": 10215,
+      "git_blob_sha": "e3f863a22fec311f0d0b086a93deb021e881fd8f"
+    },
+    {
+      "path": "tools/lib/master-db.mjs",
+      "sha256": "3dfa63f9cffbdbdd0ec9504d0618d4245735fd25c65ea182c032f646caa04d3c",
+      "bytes": 1528,
+      "git_blob_sha": "c3e8251828eb4f041bdde3789a8eb482f042b630"
+    },
+    {
+      "path": "tools/sync-upstream-data.mjs",
+      "sha256": "81862fcc4122098eb0d5f713f1c3d511c42c4e6dfee21290283e36c31bc2df06",
+      "bytes": 9008,
+      "git_blob_sha": "4d387cc3f22d7d953c90fa749a09e945faa33a11"
+    },
+    {
+      "path": "umalator-global/global-master-snapshot.json",
+      "sha256": "21607155d2e1ba479be26b69c968977b50822cae58544d2e0224abec5f356c7f",
+      "bytes": 15162,
+      "git_blob_sha": "ce81a973928e522571dad218beb8cca423c672d6"
+    }
+  ],
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149,
+      "git_blob_sha": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7"
+    },
+    {
+      "path": "components/HorseDefTypes.ts",
+      "sha256": "33494b39d9c3cd9ef0283cd5f26979df71a18f5926a0983f01615c250e54ecc1",
+      "bytes": 2006,
+      "git_blob_sha": "1958a21f7dd001bd9ff0133195d73250c2bc7f70"
+    },
+    {
+      "path": "skill_meta.json",
+      "sha256": "6d4e8617abc341c8d694c4e1a6d0501b5c511869d292be393dbd7c3c3cb9d147",
+      "bytes": 207078,
+      "git_blob_sha": "2bd5ba4066f6ff67a0e212afbabf87bbfcc7dbae"
+    },
+    {
+      "path": "uma-skill-tools/ActivationConditions.ts",
+      "sha256": "9a143c5eb5734a036367c762fe91c1bb6c0fc2e196832665ec306da7fee7d93f",
+      "bytes": 56887,
+      "git_blob_sha": "93fbc73cfd762d8142de29dc7ecb35edb277f43d"
+    },
+    {
+      "path": "uma-skill-tools/ActivationSamplePolicy.ts",
+      "sha256": "4c7d0e3249556952f6bd1f1bea244f1bfb9e3926771c352f288e9bad1c7a9b32",
+      "bytes": 13333,
+      "git_blob_sha": "a870ea455e068479206c875d61334b7ed5bc8c46"
+    },
+    {
+      "path": "uma-skill-tools/ApproximateConditions.ts",
+      "sha256": "a9547c59557529e6148801d2cddf50c452376f1c9af9b4b22e94f336065d4d8c",
+      "bytes": 1743,
+      "git_blob_sha": "2d22fbb03806afe71697d15bfd4bcfcc1ff23355"
+    },
+    {
+      "path": "uma-skill-tools/ConditionParser.ts",
+      "sha256": "5f600e0ba73024e49a7a7fb7576c7a5f4d01564dd3919d1d9f8fd35477a94f33",
+      "bytes": 8376,
+      "git_blob_sha": "87d4134fdcbc2a967430a37f027e00b093594784"
+    },
+    {
+      "path": "uma-skill-tools/CourseData.ts",
+      "sha256": "a7e777d76a46910184715718175fe7d6e17c086e0d40d5b82ec130dc31b1b5f0",
+      "bytes": 3961,
+      "git_blob_sha": "1b6ec888ac1e2910090a5edf8a42b5a4e61346c8"
+    },
+    {
+      "path": "uma-skill-tools/HorseTypes.ts",
+      "sha256": "86b5e08d68c0188c6c601ab5ded63ddc3dc40af2829980a6992326eceab182c4",
+      "bytes": 964,
+      "git_blob_sha": "b5f2e8871f1380f111dea8768980f5096455d5c3"
+    },
+    {
+      "path": "uma-skill-tools/HpPolicy.ts",
+      "sha256": "3cdc35776ad98ea6a32af50d895bb4158e61812511c5d9158ca1945cbf19a32c",
+      "bytes": 5996,
+      "git_blob_sha": "ef47ac74bb3bee12bdcd306262e890dcdca06330"
+    },
+    {
+      "path": "uma-skill-tools/RaceParameters.ts",
+      "sha256": "b61b8327c52a65454db4d4a25c1066e56840e189403f84c4a0d7f473ece560ea",
+      "bytes": 750,
+      "git_blob_sha": "efae69f1af5ce94eaf00300cac11e3e2859745b2"
+    },
+    {
+      "path": "uma-skill-tools/RaceSolver.ts",
+      "sha256": "64a6eef6f41f5754ff7afe9e6be26b33c4e3d8beed8c6466ab5e1c9904a9094e",
+      "bytes": 55145,
+      "git_blob_sha": "30b6e67e2dcea68ae02eaee7f4d088c994769489"
+    },
+    {
+      "path": "uma-skill-tools/RaceSolverBuilder.ts",
+      "sha256": "7b1a92febb9c277b0d0ab9095e290f4d3dac5dfc848e60879c259aaf8b06cebc",
+      "bytes": 33351,
+      "git_blob_sha": "59bedae96a6e65440755894b8cf4ad2e3f46fbfe"
+    },
+    {
+      "path": "uma-skill-tools/Random.ts",
+      "sha256": "64d550c5d4b9506e00a2580991e4956393fde95cdb4dd54302dcc75317f6c1f1",
+      "bytes": 495,
+      "git_blob_sha": "9fa17d455f2163e9fe402753ce366668ce7ab961"
+    },
+    {
+      "path": "uma-skill-tools/Region.ts",
+      "sha256": "1d5074d5dcea1684defb5cd6bc35563ed8866bca54e80fbc19bd3ec45c3397b9",
+      "bytes": 1400,
+      "git_blob_sha": "9a6806628011d360876ac1c1b2506d95e5c6106e"
+    },
+    {
+      "path": "uma-skill-tools/SpecialConditions.ts",
+      "sha256": "37873a7aa6ed6c512c71e6bd92fa98246733d7f183908f201f531fdd2f8e6cf7",
+      "bytes": 1652,
+      "git_blob_sha": "bc28e80489c1ca4b00d9bd3f769d2d14e4d515ad"
+    },
+    {
+      "path": "uma-skill-tools/SpurtCalculator.ts",
+      "sha256": "d1a2f41ff12e71a8a17088284bac694b80f9585da2e6f512c670ae53c35091b2",
+      "bytes": 10335,
+      "git_blob_sha": "6c343e9bd98dfc720dbaf9a748c00c5621d9a42d"
+    },
+    {
+      "path": "uma-skill-tools/data/course_data.json",
+      "sha256": "e17885bdf0a5d074ed12b775264ffbcaadcc6b46d2e0c9995262db3e66b2c675",
+      "bytes": 60005,
+      "git_blob_sha": "0cad21749d1805b85b83e237c0d9e39136f43380"
+    },
+    {
+      "path": "uma-skill-tools/data/skill_data.json",
+      "sha256": "2720ae9b60dc25654a2a1a74759a9f78aadd3eb5432799d8531724399cd1281c",
+      "bytes": 472683,
+      "git_blob_sha": "bb9659e5431ae38a3948d54e1c268866050fef25"
+    },
+    {
+      "path": "uma-skill-tools/data/skillnames.json",
+      "sha256": "5b1ea1cb44b309eac65f024e16395e8378643066711018ccec9286f288629d07",
+      "bytes": 149627,
+      "git_blob_sha": "30e127dd821ddb5075a78850cb6abf3e9f99e853"
+    },
+    {
+      "path": "uma-skill-tools/test_hp_debug.ts",
+      "sha256": "8ec423d0fa56477277187adcf110156e801b29713f2901bec96878ce464e87ab",
+      "bytes": 1517,
+      "git_blob_sha": "30e893652bba2b18f35a2c26b122aa6ab8e626fe"
+    },
+    {
+      "path": "umalator-global/course_data.json",
+      "sha256": "4a4174bf07193db72a0345897aa41144e045b314dd1dbbf221081ad792834a20",
+      "bytes": 58414,
+      "git_blob_sha": "5474171020d94c75565e3bbb764e224d959ac4dd"
+    },
+    {
+      "path": "umalator-global/global-live-skills.json",
+      "sha256": "93736d1e2391edd819a89c4cea092b263bb9d5a4230b8c807c731acd1b9b3021",
+      "bytes": 13094,
+      "git_blob_sha": "9d21007ac47c3904cb545667dc154dd01403696d"
+    },
+    {
+      "path": "umalator-global/not-in-game.json",
+      "sha256": "e4a718649bf73671ee0ba7158694b24852b4261c64b8bdf01fc84b690fccf506",
+      "bytes": 5851,
+      "git_blob_sha": "d1ed7e3ac6ca62bd54ddf1d9eb42287d2036b72b"
+    },
+    {
+      "path": "umalator-global/skill_data.json",
+      "sha256": "54b4154b4a2b8c03bf69dd01dd865cd851f09ae00011b84064d18380f5c90c1a",
+      "bytes": 673038,
+      "git_blob_sha": "e47de36e4f06f5d5b21aaa7e59890592d1b73eb6"
+    },
+    {
+      "path": "umalator-global/skill_meta.json",
+      "sha256": "84edd931841e6e55c20609e8e26edeb386989fbd1a35845771219f20f3ec1809",
+      "bytes": 208678,
+      "git_blob_sha": "92d703663ea2f2da55cf91b98ffc17802f67644f"
+    },
+    {
+      "path": "umalator-global/skillnames.json",
+      "sha256": "478c6a7c4700aeaea171188dd507f6dd834c1f0dcf752c5e0747dc395755803e",
+      "bytes": 95633,
+      "git_blob_sha": "297a5ecb0917368be487f759fb5ac478da1e2340"
+    },
+    {
+      "path": "umalator-global/tracknames.json",
+      "sha256": "de18f2deef46a20ed0f1a60879392bbfb6269bba2a74b588295d382b4d04f9ba",
+      "bytes": 429,
+      "git_blob_sha": "13b2c8db60ce33da1dfac4f78e75222d92387bce"
+    },
+    {
+      "path": "umalator-global/umas.json",
+      "sha256": "b54424058d40ddc0134628986282fc6aa59c911ec5207778a20d89c3e20cab4c",
+      "bytes": 44964,
+      "git_blob_sha": "8d320801824e61f88c7e0781ce2303c38c0f9984"
+    },
+    {
+      "path": "umalator/compare.ts",
+      "sha256": "42226a7064702148988558fa0e7c30f4f3e8f79edcc3abd732ff9cdd5d5899ee",
+      "bytes": 23923,
+      "git_blob_sha": "adaec581734f36a6eba1814aee7b8a3bd92c245c"
+    },
+    {
+      "path": "umas.json",
+      "sha256": "ecbac1d7d74ba7049289cb45d1c741bfe48b5743934ddaca179e3046157d5024",
+      "bytes": 18573,
+      "git_blob_sha": "98ea1cb1a897cc8cd48fd72092748a12345d63b1"
+    }
+  ]
+}

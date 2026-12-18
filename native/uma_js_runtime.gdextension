@@ -1,0 +1,10 @@
+[configuration]
+entry_symbol = "uma_js_runtime_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+windows.x86_64 = "res://native/bin/uma_js_runtime.windows.x86_64.dll"
+android.arm64 = "res://native/bin/libuma_js_runtime.android.arm64.so"
+android.arm32 = "res://native/bin/libuma_js_runtime.android.arm32.so"
+

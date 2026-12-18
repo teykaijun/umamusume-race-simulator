@@ -1,0 +1,12 @@
+{
+  "reference_width_m": 11.25,
+  "columns_per_width": 18,
+  "default": { "first_outer_gate": 10, "extra_columns": 0.6 },
+  "tracks": {
+    "10101": { "extra_columns": 0 },
+    "10103": { "extra_columns": 0 },
+    "10104": { "extra_columns": 0 },
+    "10105": { "minimum_field": 10, "first_outer_gate": 9, "extra_columns": 0.6 },
+    "10201": { "first_outer_gate": 15, "extra_columns": 1.86 }
+  }
+}

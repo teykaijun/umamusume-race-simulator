@@ -1,0 +1,40 @@
+# Japanese race balance, 5 December 2026
+
+The 30 November balance adjustment applies to the original Mihono Bourbon even at earlier Awakening levels. Her new Awakening evolution and Dream Journey’s 1 December evolution must be learned and equipped to affect the simulation. The 4 December client patch lists UI and training fixes. [Bourbon balance notice](https://umamusume.jp/news/detail?id=3580) · [Dream Journey evolution notice](https://umamusume.jp/news/detail?id=3581) · [4 December patch notes](https://umamusume.jp/news/detail?id=3590)
+
+| Build and learned skill | JP simulation behavior |
+| --- | --- |
+| Bourbon’s G00 1st.F∞; | Top three on the final straight gives +0.35 m/s, or +0.45 m/s with sustained top-half positioning. A bad start no longer disqualifies her. Base duration is five seconds. [U-tools record](https://xn--gck1f423k.xn--1bvt37a.tools/skills/100261) |
+| Inherited G00 1st.F∞; | Same trigger. The bonuses are +0.15 or +0.25 m/s for three base seconds. [U-tools record](https://xn--gck1f423k.xn--1bvt37a.tools/skills/900261) |
+| Bourbon’s Clock Up | Front Runner gains +0.50 m/s² at the start. Tokyo 2,400 m increases this to +0.60 m/s². Both use 1.2 base seconds. [U-tools record](https://xn--gck1f423k.xn--1bvt37a.tools/skills/102601111) |
+| Bourbon’s 困難を乗り越える者 | On a medium course, recover 5.5% of max HP at the first eligible tick from 16% through 18% of race distance. This can occur shortly before the one-sixth Mid marker. A separate mid-race window can then award +0.15 m/s in the front half for three base seconds. [U-tools record](https://xn--gck1f423k.xn--1bvt37a.tools/skills/102601211) |
+| Bourbon’s new “常識”を超えて | In the first half of mid-race, Front Runner spends 4% of max HP for +0.45 m/s over 2.7 base seconds. Only Tokyo 2,400 m permits the following late-race acceleration of +0.20 m/s² for 0.9 base seconds. [U-tools record](https://xn--gck1f423k.xn--1bvt37a.tools/skills/102601311) |
+| Dream Journey’s new 暮れに刻む誉れ | End Closer at Nakayama 2,500 m receives +60 Speed and +60 Power. From 1,000 m remaining, a sustained back-half position can qualify her for +0.20 m/s² for 0.9 base seconds during her actual last spurt. [U-tools record](https://xn--gck1f423k.xn--1bvt37a.tools/skills/111901121) |
+
+Timed effects scale with race distance in kilometres. In a nine-runner field, fifth place qualifies at the 50% boundary. Field mode tracks each qualified stage, cooldown, and rank history. Paired mode applies its configured rank assumptions. The verified skill records also supply the activation-lottery flags. The unique and Dream Journey’s evolution are exempt, and the other four require Wit eligibility.
+
+## Sources and coverage
+
+The December overlay uses the official announcement for scope and U-tools’ published numeric skill records for triggers, magnitudes, cooldowns, and Awakening families. The six source URLs, definition signatures, and two new rating rows are represented in `simulation/jp_balance_data.json` and `simulation/jp_balance.mjs`. The raw vendor snapshot and archived JP master remain reproducible. An installed skill pack with a recognized pre-update definition gets the corrected row. A future differing record requires a fresh field-metadata review.
+
+Version 0.8.0 shipped 1,863 JP definitions. Its December review compared older alpha123 skill and outfit exports and found 102 additional skill IDs, 23 additional outfit IDs and 48 bundled rows missing cooldown and rating metadata. Version 0.8.1 closes all three gaps. [March skill snapshot](https://github.com/alpha123/uma-skill-tools/blob/8b3f5e27e939e77431679876403d3fb2f0709e2a/data/skill_data.json) · [September outfit snapshot](https://github.com/alpha123/uma-tools/blob/376111657974ccbd1e1a245fdd4c57e825a73ad4/umas.json)
+
+## December catalog verification in 0.8.1
+
+The JP picker includes 2,213 skill definitions and all 276 outfits listed as released in GameTora’s December table. This adds 350 skills and 32 outfits. The overlay covers 482 skills including the 48 previously missing timing rows and revisions to 84 earlier definitions. All 699 equipped evolutions have a learned parent and an explicit outfit rule. The three special inherited evolutions can be equipped across outfits and take their ordinary inherited skill’s place. Some older NPC unique skills still require isolated fixtures for validation. [GameTora skill data](https://gametora.com/data/umamusume/skills.f2ab2c39.json) · [December outfit records](https://gametora.com/data/umamusume/character-cards.d03a4582.json)
+
+The release cross-checks raw trigger expressions, effect values, stage counts and activation flags against mee1080’s December DMM extract. Its explicit cooldown zero for starting passives differs from the 500-base-second default for ordinary race skills. The exporter reads the individual cooldown for every stage. It checks matching IDs against earlier numeric ratings. December rating points come from the DMM rating text in matching skill order. Style and distance aptitude flags for supplemental rows are reconstructed from the written Japanese skill restrictions. Some older evolution descriptions omit a restriction present in the master tags, so these scores remain estimates. The nine new outfit records outside the September snapshot use their highest style aptitude as the editor’s suggested strategy. Editable strategy and the three new Career skill inputs travel with saved scenarios and individual builds. [December numerical extract](https://github.com/mee1080/umasim/blob/38c8759a5d4a24f9485d6c36d15eb5edbf7b66bc/data/skill_data.txt) · [Rating-point extract](https://github.com/mee1080/umasim/blob/38c8759a5d4a24f9485d6c36d15eb5edbf7b66bc/data/all_skill_info.txt)
+
+JP Swinging Maestro and Corner Recovery now trigger on a qualifying mid-race corner. The prior all-corner sampling could activate before mid-race. At level 1, Christmas Nakayama Festa’s second stage increases from 0.25 to 0.45 m/s when her gap to the leader reaches eight lengths (20 m). Grey Oguri’s distance and 146,738-fan requirement use the selected race and the runner’s entered fan count. Scenario skills use the entered legendary inn, team rank S and total performance level where applicable. The five older Career-dependent skills listed in the archived metadata still use their fixed exporter values. [Nakayama Festa skill investigation](https://umamusumelabo.com/chara_support/nakayama-festa-christmas) · [JP scaling research](https://github.com/mee1080/umasim/blob/38c8759a5d4a24f9485d6c36d15eb5edbf7b66bc/race/src/commonMain/kotlin/io/github/mee1080/umasim/race/data2/SkillData.kt)
+
+### Five learned skills still outside the simulator
+
+| JP skill | Remaining race behavior |
+| --- | --- |
+| 109402111 · Spirited Cheers! | The qualifying stage grants current speed to the runner and target speed to one teammate, including the runner herself. One research export omits the teammate effect. |
+| 210391 · Premium Helping of Gratitude | Total Career excitement points control the strength. The field solver lacks a verified threshold table for value rule 40. |
+| 102203111 · Noodle Refill Coming Up♪ | Its final stage can forcibly reactivate the runner’s already-used native unique, bypassing its normal trigger. |
+| 102503111 · Paranormal Experience | Its final-corner speed effect uses duration rule 8, which the field solver does not model. |
+| 104901311 · All-in!! | At Hanshin 2,200 m or Longchamp, the runner’s learned skills can ignore her popularity requirements. The engine cannot yet apply this exception to other skills. |
+
+The two reference inventories contain 2,255 distinct IDs. Thirty-seven event, opponent or hidden records lack a trained-build acquisition path. This includes temporary League of Heroes bonuses, which Cygames limits to five races. The other five IDs are the learned skills listed above. The source hashes, per-skill data and reasons for these exclusions are recorded in `simulation/jp_december_data.json`. Changed definitions in future packs must pass a fresh timing-signature check. [Cygames League of Heroes guide](https://umamusume.jp/contents/game/raceevent?t=2)

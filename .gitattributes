@@ -1,0 +1,9 @@
+# Store bytes exactly: build manifests and vendor checks hash these files.
+* -text
+*.png binary
+*.so binary
+*.dll binary
+simulation/umalator_*.js linguist-generated
+tests/*golden*.json linguist-generated
+data/*.json linguist-generated
+simulation/*_data.json linguist-generated

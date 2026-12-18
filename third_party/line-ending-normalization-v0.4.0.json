@@ -1,0 +1,222 @@
+{
+  "commit": "5ce95905fef753a33f7519b5559a86e92f5d56cc",
+  "files": [
+    {
+      "path": "LICENSE",
+      "old_sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809",
+      "raw_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "components/HorseDefTypes.ts",
+      "old_sha256": "33494b39d9c3cd9ef0283cd5f26979df71a18f5926a0983f01615c250e54ecc1",
+      "raw_sha256": "33494b39d9c3cd9ef0283cd5f26979df71a18f5926a0983f01615c250e54ecc1",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": false
+    },
+    {
+      "path": "skill_meta.json",
+      "old_sha256": "ecee2ce90fa6b67d3cdf7ff90a5ced90a0a057eef154f17bf236acdd63ae10f9",
+      "raw_sha256": "6d4e8617abc341c8d694c4e1a6d0501b5c511869d292be393dbd7c3c3cb9d147",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/ActivationConditions.ts",
+      "old_sha256": "2663888961fa28bcdca11825f4dbb1576a4194422a63a615670e91c0da868b9a",
+      "raw_sha256": "9a143c5eb5734a036367c762fe91c1bb6c0fc2e196832665ec306da7fee7d93f",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/ActivationSamplePolicy.ts",
+      "old_sha256": "b4014fc6988baaa4bdd54bbfa4c1128b47fb847e4e185262ea12407f5b2456ef",
+      "raw_sha256": "4c7d0e3249556952f6bd1f1bea244f1bfb9e3926771c352f288e9bad1c7a9b32",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/ApproximateConditions.ts",
+      "old_sha256": "cdc5ef65d15ff270626d345d822d747faf4efc352810bfe630ea765a1731ad75",
+      "raw_sha256": "a9547c59557529e6148801d2cddf50c452376f1c9af9b4b22e94f336065d4d8c",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/ConditionParser.ts",
+      "old_sha256": "450f008be1389b6d84205cfb7e4bfb284ed8e008c740b9551dcdb3960b2bca75",
+      "raw_sha256": "5f600e0ba73024e49a7a7fb7576c7a5f4d01564dd3919d1d9f8fd35477a94f33",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/CourseData.ts",
+      "old_sha256": "aa7a9abbd755945b58c057e507238735dbe4eac9b0922751e7a70e287812cdbf",
+      "raw_sha256": "a7e777d76a46910184715718175fe7d6e17c086e0d40d5b82ec130dc31b1b5f0",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/HorseTypes.ts",
+      "old_sha256": "a95399228600b1a69fc79edf60cd3086e0ddc3aec13221d2dca4203c782c50fd",
+      "raw_sha256": "86b5e08d68c0188c6c601ab5ded63ddc3dc40af2829980a6992326eceab182c4",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/HpPolicy.ts",
+      "old_sha256": "64a190ba74fcb77e1b7b2bc307f1b52c738cf4ed99352e33de425976ccd72c1d",
+      "raw_sha256": "3cdc35776ad98ea6a32af50d895bb4158e61812511c5d9158ca1945cbf19a32c",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/RaceParameters.ts",
+      "old_sha256": "54a8b6f394c09ca4f3d568b5fd9ada8613ad6f01b3f14059c77de47c4d0e2d58",
+      "raw_sha256": "b61b8327c52a65454db4d4a25c1066e56840e189403f84c4a0d7f473ece560ea",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/RaceSolver.ts",
+      "old_sha256": "5e56bc5c68d11791c7668b8898bcd979f53085bb067ffb984ab3984fadc31ac7",
+      "raw_sha256": "64a6eef6f41f5754ff7afe9e6be26b33c4e3d8beed8c6466ab5e1c9904a9094e",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/RaceSolverBuilder.ts",
+      "old_sha256": "686bd9038fd1f351ae5313cd0113cb081f564603beb04ad7d754393114df39d0",
+      "raw_sha256": "7b1a92febb9c277b0d0ab9095e290f4d3dac5dfc848e60879c259aaf8b06cebc",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/Random.ts",
+      "old_sha256": "bb21bf2bd64f05d70bd5c8d3b9fa1359eb0e3fdfdf9cbe4314b7b9eaa6fd9c2c",
+      "raw_sha256": "64d550c5d4b9506e00a2580991e4956393fde95cdb4dd54302dcc75317f6c1f1",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/Region.ts",
+      "old_sha256": "f2375717b8236d9f60acf15d580f104e1d222d47180791e4c72466c674c6290a",
+      "raw_sha256": "1d5074d5dcea1684defb5cd6bc35563ed8866bca54e80fbc19bd3ec45c3397b9",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/SpecialConditions.ts",
+      "old_sha256": "34fe2904a03fdcc1423dcb38f95e6b51c2f39f1db71e2a00a9eadf8b17fefa9e",
+      "raw_sha256": "37873a7aa6ed6c512c71e6bd92fa98246733d7f183908f201f531fdd2f8e6cf7",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/SpurtCalculator.ts",
+      "old_sha256": "f049c97fa5bdeb88139d1d391c43f2f0385d977c653714938c77cb9a7ba8ca01",
+      "raw_sha256": "d1a2f41ff12e71a8a17088284bac694b80f9585da2e6f512c670ae53c35091b2",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/data/course_data.json",
+      "old_sha256": "4d7327a2f391677d30f9bd5149f9b60c23377ebb245f7eae5c11192b56c716d4",
+      "raw_sha256": "e17885bdf0a5d074ed12b775264ffbcaadcc6b46d2e0c9995262db3e66b2c675",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/data/skill_data.json",
+      "old_sha256": "2720ae9b60dc25654a2a1a74759a9f78aadd3eb5432799d8531724399cd1281c",
+      "raw_sha256": "2720ae9b60dc25654a2a1a74759a9f78aadd3eb5432799d8531724399cd1281c",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": false
+    },
+    {
+      "path": "uma-skill-tools/data/skillnames.json",
+      "old_sha256": "73ec30d0f0ff156121b8f8031ff930f2ce205da712a7ccb670f442ac29fd1176",
+      "raw_sha256": "5b1ea1cb44b309eac65f024e16395e8378643066711018ccec9286f288629d07",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "uma-skill-tools/test_hp_debug.ts",
+      "old_sha256": "8ec423d0fa56477277187adcf110156e801b29713f2901bec96878ce464e87ab",
+      "raw_sha256": "8ec423d0fa56477277187adcf110156e801b29713f2901bec96878ce464e87ab",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": false
+    },
+    {
+      "path": "umalator-global/course_data.json",
+      "old_sha256": "4a4174bf07193db72a0345897aa41144e045b314dd1dbbf221081ad792834a20",
+      "raw_sha256": "4a4174bf07193db72a0345897aa41144e045b314dd1dbbf221081ad792834a20",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": false
+    },
+    {
+      "path": "umalator-global/global-live-skills.json",
+      "old_sha256": "04fa744ceee410ff1ebcacc681a6c10f64211c38335feb142858092c359521a0",
+      "raw_sha256": "7dea6710af574435691de60ff73b537156813baf23f25e589da9618f86012a46",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "umalator-global/not-in-game.json",
+      "old_sha256": "c5ea2d3fcf0f1e1f0fa17e5addeae3f1066aa6cd081a5ddac0b1b7e28a55c698",
+      "raw_sha256": "c5ea2d3fcf0f1e1f0fa17e5addeae3f1066aa6cd081a5ddac0b1b7e28a55c698",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": false
+    },
+    {
+      "path": "umalator-global/skill_data.json",
+      "old_sha256": "a1a47f5fa4b24142a76306cbc9b1666c7dc9137448c3f9f640d8785fb7c8fb97",
+      "raw_sha256": "a2e4331ca2acb5c8524f40f62335b100996fe67fb927ae33fb1dc55f4a76f875",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "umalator-global/skill_meta.json",
+      "old_sha256": "4296684d3c6d2faa7ef1263cbb0cb06ff0cc1b3e74cd46d73cc50b9d2ae6b518",
+      "raw_sha256": "955304d413683cf13ab8b9793cd3cc61a11af632fcb7cec961c4d47fcff1f733",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "umalator-global/skillnames.json",
+      "old_sha256": "faed03778fbc0cb5edff892cf624c499330801c544221a4517667e446f2c454a",
+      "raw_sha256": "661992f700779771026bd28ea325f0a70cfc88f55d77c2c680c1aa1412651bf6",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "umalator-global/tracknames.json",
+      "old_sha256": "e236419a6c59c9ae6832c1e5c050cb7047b9d283b480321bdeb53419fa7c8df6",
+      "raw_sha256": "de18f2deef46a20ed0f1a60879392bbfb6269bba2a74b588295d382b4d04f9ba",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "umalator-global/umas.json",
+      "old_sha256": "7823a0d448e2c0ddd46f2604a50327c1fcc3a1f8c9d95cfb0ed5ec62e0647bf4",
+      "raw_sha256": "b54424058d40ddc0134628986282fc6aa59c911ec5207778a20d89c3e20cab4c",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": true
+    },
+    {
+      "path": "umalator/compare.ts",
+      "old_sha256": "42226a7064702148988558fa0e7c30f4f3e8f79edcc3abd732ff9cdd5d5899ee",
+      "raw_sha256": "42226a7064702148988558fa0e7c30f4f3e8f79edcc3abd732ff9cdd5d5899ee",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": false
+    },
+    {
+      "path": "umas.json",
+      "old_sha256": "ecbac1d7d74ba7049289cb45d1c741bfe48b5743934ddaca179e3046157d5024",
+      "raw_sha256": "ecbac1d7d74ba7049289cb45d1c741bfe48b5743934ddaca179e3046157d5024",
+      "identical_after_crlf_normalization": true,
+      "bytes_changed": false
+    }
+  ]
+}

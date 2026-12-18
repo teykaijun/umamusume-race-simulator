@@ -1,0 +1,22 @@
+.godot/
+.tools/
+builds/*
+!builds/.gdignore
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Dependencies and editor leftovers
+node_modules/
+*.TMP
+~*
+*.tmp~
+.vscode/
+.idea/
+
+# Signing material must never be committed
+*.keystore
+*.jks
+*.p12
+*.pem

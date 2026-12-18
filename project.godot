@@ -1,0 +1,30 @@
+; Uma Race Studio — native Windows and Android project.
+config_version=5
+
+[application]
+config/name="Uma Race Studio"
+config/description="Simulate trained Umamusume builds in a shared race field or compare two builds, with an animated 3D replay."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://assets/icon.svg"
+
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/window_width_override=1440
+window/size/window_height_override=900
+window/size/min_width=960
+window/size/min_height=600
+window/stretch/mode="canvas_items"
+window/handheld/orientation=0
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+environment/defaults/default_clear_color=Color(0.66, 0.83, 0.87, 1)
+
+[audio]
+driver/enable_input=false

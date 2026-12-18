@@ -1,0 +1,45 @@
+{
+  "reviewed_on": "2026-12-05",
+  "announcements": ["https://umamusume.jp/news/detail?id=3580", "https://umamusume.jp/news/detail?id=3581"],
+  "record_url_prefix": "https://xn--gck1f423k.xn--1bvt37a.tools/skills/",
+  "skills": {
+    "100261": {
+      "wisdom_check": 0, "cooldowns": [500,500],
+      "definition": {"rarity":5,"alternatives":[
+        {"baseDuration":50000,"condition":"order<=3&is_last_straight==1&order_rate_in50_continue==1","precondition":"","effects":[{"modifier":4500,"target":1,"type":27}]},
+        {"baseDuration":50000,"condition":"order<=3&is_last_straight==1","precondition":"","effects":[{"modifier":3500,"target":1,"type":27}]}]}
+    },
+    "900261": {
+      "wisdom_check": 1, "cooldowns": [500,500],
+      "definition": {"rarity":1,"alternatives":[
+        {"baseDuration":30000,"condition":"order<=3&is_last_straight==1&order_rate_in50_continue==1","precondition":"","effects":[{"modifier":2500,"target":1,"type":27}]},
+        {"baseDuration":30000,"condition":"order<=3&is_last_straight==1","precondition":"","effects":[{"modifier":1500,"target":1,"type":27}]}]}
+    },
+    "102601111": {
+      "wisdom_check": 1, "cooldowns": [500,500],
+      "definition": {"rarity":6,"alternatives":[
+        {"baseDuration":12000,"condition":"running_style==1&always==1&track_id==10006&course_distance==2400","precondition":"","effects":[{"modifier":6000,"target":1,"type":31}]},
+        {"baseDuration":12000,"condition":"running_style==1&always==1","precondition":"","effects":[{"modifier":5000,"target":1,"type":31}]}]}
+    },
+    "102601211": {
+      "wisdom_check": 1, "cooldowns": [500,500],
+      "definition": {"rarity":6,"alternatives":[
+        {"baseDuration":0,"condition":"distance_type==3&distance_rate>=16&distance_rate<=18","precondition":"","effects":[{"modifier":550,"target":1,"type":9}]},
+        {"baseDuration":30000,"condition":"is_activate_other_skill_detail==1&phase_random==1&order_rate<=50","precondition":"","effects":[{"modifier":1500,"target":1,"type":27}]}]}
+    },
+    "102601311": {
+      "wisdom_check": 1, "cooldowns": [500,500], "parent_id":"202391", "outfit_id":"102601",
+      "names":["“常識”を超えて"], "grade_value":633, "rating_group":"10260131", "tags":[101,302,303,401,403], "icon_id":"20016",
+      "definition": {"rarity":6,"alternatives":[
+        {"baseDuration":27000,"condition":"phase_firsthalf_random==1&running_style==1","precondition":"","effects":[{"modifier":4500,"target":1,"type":27},{"modifier":-400,"target":1,"type":9}]},
+        {"baseDuration":9000,"condition":"is_activate_other_skill_detail==1&track_id==10006&course_distance==2400&phase==2","precondition":"","effects":[{"modifier":2000,"target":1,"type":31}]}]}
+    },
+    "111901121": {
+      "wisdom_check": 0, "cooldowns": [0,500], "parent_id":"200014", "outfit_id":"111901",
+      "names":["暮れに刻む誉れ"], "grade_value":508, "rating_group":"11190112", "tags":[104,303,401,403,604], "icon_id":"10016",
+      "definition": {"rarity":6,"alternatives":[
+        {"baseDuration":-1,"condition":"track_id==10005&course_distance==2500&running_style==4","precondition":"","effects":[{"modifier":600000,"target":1,"type":1},{"modifier":600000,"target":1,"type":3}]},
+        {"baseDuration":9000,"condition":"is_lastspurt==1","precondition":"is_activate_other_skill_detail==1&remain_distance<=1000&order_rate_out50_continue==1","effects":[{"modifier":2000,"target":1,"type":31}]}]}
+    }
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "inputs": [
+    {
+      "path": "data/starting-stalls.json",
+      "sha256": "2ad33657a7d5b4102e34a7adeea5261455d0f4d9316319e548cf3da124d1b339"
+    },
+    {
+      "path": "simulation/assert.ts",
+      "sha256": "59241b6ab01b4f94b63ea2dbf93d5056024b74f77ba4d3e5572a2171a6b0e9c0"
+    },
+    {
+      "path": "simulation/bridge.ts",
+      "sha256": "c924e39a917549f3350360648d961f600fae3b965f3c867b91e91ff0c9382509"
+    },
+    {
+      "path": "simulation/build.mjs",
+      "sha256": "8b97f47b5b6796084a7d3e1af080f9c315905ff3ba6f8b4c5370b0770fdbc4d1"
+    },
+    {
+      "path": "simulation/catalog_builder.mjs",
+      "sha256": "b1cce554f556272df15f3a43eb0385dcd5bf469d13b82aa56ffabef1f46128f1"
+    },
+    {
+      "path": "simulation/course_corrections.mjs",
+      "sha256": "cbeae5bebce80565dc465a5606206665ed51e74f7242c063a384bab3c74ab928"
+    },
+    {
+      "path": "simulation/course_traffic.ts",
+      "sha256": "4ea02dd90edcf5f8ad3bfc1062b032d4ddfd86f57e9a5d76d421ac1e0ec0bc91"
+    },
+    {
+      "path": "simulation/course_traffic_data.json",
+      "sha256": "fc9536b6dfca96814b43464eac35e0e2327f0b0f7e72989683b0f156984f7d3e"
+    },
+    {
+      "path": "simulation/field_competitions.ts",
+      "sha256": "6976abc4a57e2117e4c267fb71899de2447f0356bd3d33d40c0f634e885d73aa"
+    },
+    {
+      "path": "simulation/field_cooldown_data.json",
+      "sha256": "8eef35e0dc397ce91e1c44e2c451e752f92f59b239cdcbc57639cf7af589f8d6"
+    },
+    {
+      "path": "simulation/field_cooldowns.mjs",
+      "sha256": "8f6b137a546e34416461de5a0866dd0c57bd86dcf8b88fff723995ce4ae89df4"
+    },
+    {
+      "path": "simulation/field_effects.ts",
+      "sha256": "96690583aa9d2a157fc1f7aaa7dac56fb0c6bc808cff4b971fb2c77bafc0061e"
+    },
+    {
+      "path": "simulation/field_jp_data.json",
+      "sha256": "4352ad0c02840cb3294ef10527b93412e1ced06b90d3a7522fb66283e0c44518"
+    },
+    {
+      "path": "simulation/field_race.ts",
+      "sha256": "7dfe7b26ff63cae4bad6dd99baffa2aa5d83e805e78963a99dec500581c8eecd"
+    },
+    {
+      "path": "simulation/field_scaling.ts",
+      "sha256": "c5c60b5f0fda38dc2445e586c66c99a1d37aeb8b55561ec5315a7458a4c02df5"
+    },
+    {
+      "path": "simulation/field_support.mjs",
+      "sha256": "8766910a36b686abcc3ce9bb9901eaef95f138d15c846117477b119cd9f0f687"
+    },
+    {
+      "path": "simulation/field_triggers.ts",
+      "sha256": "8aaca9e043f96664afba86dcaaef52c4a76bbaf003bf687918dc087a0037b297"
+    },
+    {
+      "path": "simulation/jp_anniversary.ts",
+      "sha256": "10828bcd541a014a61265dbce38e48c5cd9279b0331e252cde60e9317f3bc225"
+    },
+    {
+      "path": "simulation/jp_balance.mjs",
+      "sha256": "ac646a7a687a9813ea8091cc80e0f181709db1282c6113ebc3506f394f1bfa50"
+    },
+    {
+      "path": "simulation/jp_balance_data.json",
+      "sha256": "eebf9c441afbc8cb61de7af5eab7f8b1a525afde40bfc0c0d217cf630166b479"
+    },
+    {
+      "path": "simulation/jp_december_data.json",
+      "sha256": "4e34ef0edf78d53fc38e749e119be0e9e636735291fda39c1880f1677fdf5c19"
+    },
+    {
+      "path": "simulation/package-lock.json",
+      "sha256": "65ce2c7e633dc27ccfae3d57c8e74a0249d96f19934b4a884a1b43079e0290ab"
+    },
+    {
+      "path": "simulation/patches/global-fidelity.mjs",
+      "sha256": "dacac47119c223517e8227e0b7bf5f94614456810e0abbf1055c80d7d5be1ddf"
+    },
+    {
+      "path": "simulation/patches/jp-anniversary.mjs",
+      "sha256": "79ec84477547ac5bf1a7db6ba26c4007f2c81f45e035c75c67e3166862ad5846"
+    },
+    {
+      "path": "simulation/power_release.ts",
+      "sha256": "72ce1a7b5e7be616c67d8bea2e7aca4251fe437e99ef863df138aa7b61c3895d"
+    },
+    {
+      "path": "simulation/review_saved_setup.mjs",
+      "sha256": "79d1860c4fd22ac66a3d80c901227fa3b72aa4756e04fd64e8b125d80a3b35d2"
+    },
+    {
+      "path": "simulation/review_traffic.mjs",
+      "sha256": "3d43c98a1d005ba2384a64c4b71d997f944e14cb487bb334d009230da415076f"
+    },
+    {
+      "path": "simulation/skill_data_pack.mjs",
+      "sha256": "4940449cd5144ec65f427f437ee0302f76d6d5aebd827f16a557b7665c3aad26"
+    },
+    {
+      "path": "simulation/skill_evolutions.json",
+      "sha256": "13363a1bd7a7b411a264230e81a9c16c4b7d5cf6b1c621bee8888110ce90ae86"
+    },
+    {
+      "path": "simulation/skill_evolutions.mjs",
+      "sha256": "3d04c1d3fda71932e02173367184753bd2f15ebc7a61a608e98f59b0e23449c2"
+    },
+    {
+      "path": "simulation/skill_semantics.mjs",
+      "sha256": "47a28dc9c5c6a0620f31205ea374693472a1b6e2b59bf63f0d7e6766aa41e426"
+    },
+    {
+      "path": "simulation/verify_vendor.mjs",
+      "sha256": "5401eee3995abb202074cd041c035d19cf05cee900abdeab663f5e92d0adde1f"
+    },
+    {
+      "path": "third_party/umalator-provenance.json",
+      "sha256": "9151b7ff34caed46d3434b97df2d84e70d80c583644c8d85eec214024dff93a7"
+    },
+    {
+      "path": "third_party/umalator/LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "third_party/umalator/components/HorseDefTypes.ts",
+      "sha256": "33494b39d9c3cd9ef0283cd5f26979df71a18f5926a0983f01615c250e54ecc1"
+    },
+    {
+      "path": "third_party/umalator/skill_meta.json",
+      "sha256": "6d4e8617abc341c8d694c4e1a6d0501b5c511869d292be393dbd7c3c3cb9d147"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/ActivationConditions.ts",
+      "sha256": "9a143c5eb5734a036367c762fe91c1bb6c0fc2e196832665ec306da7fee7d93f"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/ActivationSamplePolicy.ts",
+      "sha256": "4c7d0e3249556952f6bd1f1bea244f1bfb9e3926771c352f288e9bad1c7a9b32"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/ApproximateConditions.ts",
+      "sha256": "a9547c59557529e6148801d2cddf50c452376f1c9af9b4b22e94f336065d4d8c"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/ConditionParser.ts",
+      "sha256": "5f600e0ba73024e49a7a7fb7576c7a5f4d01564dd3919d1d9f8fd35477a94f33"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/CourseData.ts",
+      "sha256": "a7e777d76a46910184715718175fe7d6e17c086e0d40d5b82ec130dc31b1b5f0"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/HorseTypes.ts",
+      "sha256": "86b5e08d68c0188c6c601ab5ded63ddc3dc40af2829980a6992326eceab182c4"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/HpPolicy.ts",
+      "sha256": "3cdc35776ad98ea6a32af50d895bb4158e61812511c5d9158ca1945cbf19a32c"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/RaceParameters.ts",
+      "sha256": "b61b8327c52a65454db4d4a25c1066e56840e189403f84c4a0d7f473ece560ea"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/RaceSolver.ts",
+      "sha256": "64a6eef6f41f5754ff7afe9e6be26b33c4e3d8beed8c6466ab5e1c9904a9094e"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/RaceSolverBuilder.ts",
+      "sha256": "7b1a92febb9c277b0d0ab9095e290f4d3dac5dfc848e60879c259aaf8b06cebc"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/Random.ts",
+      "sha256": "64d550c5d4b9506e00a2580991e4956393fde95cdb4dd54302dcc75317f6c1f1"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/Region.ts",
+      "sha256": "1d5074d5dcea1684defb5cd6bc35563ed8866bca54e80fbc19bd3ec45c3397b9"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/SpecialConditions.ts",
+      "sha256": "37873a7aa6ed6c512c71e6bd92fa98246733d7f183908f201f531fdd2f8e6cf7"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/SpurtCalculator.ts",
+      "sha256": "d1a2f41ff12e71a8a17088284bac694b80f9585da2e6f512c670ae53c35091b2"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/data/course_data.json",
+      "sha256": "e17885bdf0a5d074ed12b775264ffbcaadcc6b46d2e0c9995262db3e66b2c675"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/data/skill_data.json",
+      "sha256": "2720ae9b60dc25654a2a1a74759a9f78aadd3eb5432799d8531724399cd1281c"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/data/skillnames.json",
+      "sha256": "5b1ea1cb44b309eac65f024e16395e8378643066711018ccec9286f288629d07"
+    },
+    {
+      "path": "third_party/umalator/uma-skill-tools/test_hp_debug.ts",
+      "sha256": "8ec423d0fa56477277187adcf110156e801b29713f2901bec96878ce464e87ab"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/course_data.json",
+      "sha256": "4a4174bf07193db72a0345897aa41144e045b314dd1dbbf221081ad792834a20"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/global-live-skills.json",
+      "sha256": "93736d1e2391edd819a89c4cea092b263bb9d5a4230b8c807c731acd1b9b3021"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/not-in-game.json",
+      "sha256": "e4a718649bf73671ee0ba7158694b24852b4261c64b8bdf01fc84b690fccf506"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/skill_data.json",
+      "sha256": "54b4154b4a2b8c03bf69dd01dd865cd851f09ae00011b84064d18380f5c90c1a"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/skill_meta.json",
+      "sha256": "84edd931841e6e55c20609e8e26edeb386989fbd1a35845771219f20f3ec1809"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/skillnames.json",
+      "sha256": "478c6a7c4700aeaea171188dd507f6dd834c1f0dcf752c5e0747dc395755803e"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/tracknames.json",
+      "sha256": "de18f2deef46a20ed0f1a60879392bbfb6269bba2a74b588295d382b4d04f9ba"
+    },
+    {
+      "path": "third_party/umalator/umalator-global/umas.json",
+      "sha256": "b54424058d40ddc0134628986282fc6aa59c911ec5207778a20d89c3e20cab4c"
+    },
+    {
+      "path": "third_party/umalator/umalator/compare.ts",
+      "sha256": "42226a7064702148988558fa0e7c30f4f3e8f79edcc3abd732ff9cdd5d5899ee"
+    },
+    {
+      "path": "third_party/umalator/umas.json",
+      "sha256": "ecbac1d7d74ba7049289cb45d1c741bfe48b5743934ddaca179e3046157d5024"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "simulation/umalator_global.js",
+      "sha256": "6562fdae56df8f995e32213d316a36965285e53c3259a3847fb68d73c77c0eb8"
+    },
+    {
+      "path": "simulation/umalator_jp.js",
+      "sha256": "4bdf9b0d702571f78b7d232f86487e298d164fd68e3c9bfcfb6e8a5d62ec8772"
+    }
+  ],
+  "patches": {
+    "global": [
+      "opponent-base-wisdom-v1",
+      "rushed-interval-timestep-v1",
+      "tokyo-dirt-corner90-v1",
+      "spurt-mechanics-v1",
+      "conserved-power-v1",
+      "global-activation-flags-v1",
+      "global-movement-hp-v1"
+    ],
+    "jp": [
+      "opponent-base-wisdom-v1",
+      "rushed-interval-timestep-v1",
+      "tokyo-dirt-corner90-v1",
+      "spurt-mechanics-v1",
+      "conserved-power-v1",
+      "jp-stamina-contest-distance-v1",
+      "jp-november-december-skills-v1",
+      "jp-anniversary-wit-and-spurt-v1"
+    ]
+  }
+}
