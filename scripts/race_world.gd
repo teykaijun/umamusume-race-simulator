@@ -10,6 +10,109 @@ const LANE_WIDTH: float = 0.91
 const TRACK_WIDTH: float = 10.8
 const PERIMETER: float = 4.0 * HALF_STRAIGHT + TAU * INNER_RADIUS
 const FINISH_X: float = 13.0
+const BROADCAST_GROUP_METERS: float = 9.0
+
+const SKY_SHADER := """
+shader_type sky;
+uniform vec3 top_color : source_color = vec3(0.2, 0.5, 0.93);
+uniform vec3 horizon_color : source_color = vec3(0.78, 0.9, 1.0);
+uniform vec3 ground_color : source_color = vec3(0.62, 0.78, 0.56);
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float value = 0.0;
+	float amplitude = 0.55;
+	for (int octave = 0; octave < 4; octave++) { value += noise(p) * amplitude; p *= 2.07; amplitude *= 0.5; }
+	return value;
+}
+void sky() {
+	vec3 d = normalize(EYEDIR);
+	float h = d.y;
+	vec3 color = mix(horizon_color, top_color, pow(clamp(h, 0.0, 1.0), 0.5));
+	if (h < 0.0) { color = mix(horizon_color, ground_color, clamp(-h * 5.0, 0.0, 1.0)); }
+	if (h > 0.01) {
+		// Flat cel clouds: a bright body with a soft lavender underside.
+		vec2 uv = d.xz / (h + 0.12) * 0.9;
+		float n = fbm(uv * 0.9 + vec2(3.1, 7.7));
+		float body = smoothstep(0.56, 0.6, n) * smoothstep(0.01, 0.16, h);
+		float shade = smoothstep(0.6, 0.72, fbm(uv * 0.9 + vec2(3.13, 7.66)));
+		vec3 cloud = mix(vec3(0.82, 0.86, 0.97), vec3(1.0), shade);
+		color = mix(color, cloud, body * 0.96);
+	}
+	float sun = max(dot(d, normalize(vec3(0.42, 0.72, 0.55))), 0.0);
+	color += vec3(1.0, 0.95, 0.85) * pow(sun, 64.0) * 0.5;
+	COLOR = color;
+}
+"""
+
+const TRACK_SHADER := """
+shader_type spatial;
+render_mode diffuse_toon, specular_disabled;
+uniform bool dirt = false;
+uniform float width = 3.0;
+uniform float stripe_length = 1.7;
+varying vec3 world_position;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void vertex() { world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float grain = noise(world_position.xz * 9.0) * 0.6 + noise(world_position.xz * 1.3) * 0.4;
+	vec3 color;
+	if (dirt) {
+		float harrow = 0.5 + 0.5 * sin(UV.y / width * 140.0 + noise(world_position.xz * 2.0) * 2.0);
+		color = mix(vec3(0.55, 0.42, 0.3), vec3(0.62, 0.49, 0.36), harrow * 0.3 + grain * 0.7);
+		float worn = smoothstep(0.45, 0.0, UV.y / width);
+		color = mix(color, vec3(0.48, 0.36, 0.25), worn * 0.35);
+	} else {
+		float stripe = step(0.5, fract(UV.x / stripe_length));
+		color = mix(vec3(0.2, 0.47, 0.15), vec3(0.26, 0.55, 0.19), stripe);
+		color *= 0.93 + grain * 0.12;
+		// Inside lanes are worn a little paler, as on a real turf course.
+		float worn = smoothstep(0.35, 0.0, UV.y / width) * (0.5 + 0.5 * noise(world_position.xz * 3.0));
+		color = mix(color, vec3(0.4, 0.52, 0.26), worn * 0.3);
+	}
+	ALBEDO = color;
+	ROUGHNESS = 1.0;
+}
+"""
+
+const CROWD_SHADER := """
+shader_type spatial;
+render_mode diffuse_toon, specular_disabled;
+uniform float cell = 0.55;
+varying vec3 world_position;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void vertex() { world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 p = vec2(world_position.x + world_position.z, world_position.y) / cell;
+	vec2 id = floor(p);
+	vec2 f = fract(p);
+	float r = hash(id);
+	vec3 shirt = vec3(0.95, 0.93, 0.9);
+	if (r < 0.18) shirt = vec3(0.92, 0.4, 0.45);
+	else if (r < 0.32) shirt = vec3(0.35, 0.55, 0.92);
+	else if (r < 0.44) shirt = vec3(0.98, 0.82, 0.35);
+	else if (r < 0.55) shirt = vec3(0.4, 0.78, 0.55);
+	else if (r < 0.7) shirt = vec3(0.25, 0.27, 0.38);
+	float head = step(length((f - vec2(0.5, 0.72)) * vec2(1.0, 1.2)), 0.2);
+	float body = step(abs(f.x - 0.5), 0.3) * step(f.y, 0.55);
+	vec3 seat = vec3(0.32, 0.42, 0.58);
+	vec3 color = mix(seat, shirt, body * step(0.12, hash(id + 7.0)));
+	color = mix(color, vec3(0.95, 0.8, 0.68) * (0.8 + 0.4 * hash(id + 3.0)), head * step(0.12, hash(id + 7.0)));
+	ALBEDO = color;
+	ROUGHNESS = 1.0;
+}
+"""
 
 var course: Dictionary = {}
 var roster: Array = []
@@ -37,28 +140,31 @@ func _material(hex: String, roughness: float = 0.9) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(hex)
 	material.roughness = roughness
+	# Cel-shaded venue: hard light/shadow terminator like the runners.
+	material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	material.specular_mode = BaseMaterial3D.SPECULAR_TOON if roughness < 0.5 else BaseMaterial3D.SPECULAR_DISABLED
 	_materials[key] = material
 	return material
 
 
-func _track_material(dirt: bool) -> StandardMaterial3D:
-	var material: StandardMaterial3D = _material("#947b59" if dirt else "#617a48", 1.0)
-	var noise := FastNoiseLite.new()
-	noise.seed = 731
-	noise.frequency = 0.34
-	noise.fractal_octaves = 2
-	# Synchronous, tiny generated texture avoids background texture-generation
-	# jobs surviving a course reset or immediate mobile shutdown.
-	var grain: Image = Image.create(128, 128, false, Image.FORMAT_RGB8)
-	for y in range(128):
-		for x in range(128):
-			var shade: float = 0.86 + noise.get_noise_2d(float(x), float(y)) * 0.11
-			grain.set_pixel(x, y, Color(shade, shade, shade))
-	grain.generate_mipmaps()
-	material.albedo_texture = ImageTexture.create_from_image(grain)
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+func _shader(key: String, code: String) -> ShaderMaterial:
+	if _materials.has(key):
+		return _materials[key] as ShaderMaterial
+	var shader := Shader.new()
+	shader.code = code
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	_materials[key] = material
 	return material
 
+func _track_material(dirt: bool) -> ShaderMaterial:
+	# UV.x runs along the course and UV.y across it (world units), so turf gets
+	# broadcast-style mowing stripes and dirt gets harrow lines.
+	var material: ShaderMaterial = _shader("track-dirt" if dirt else "track-turf", TRACK_SHADER)
+	material.set_shader_parameter("dirt", dirt)
+	material.set_shader_parameter("width", geometry.track_width if geometry != null else TRACK_WIDTH)
+	material.set_shader_parameter("stripe_length", 1.7 if geometry != null else 6.0)
+	return material
 
 func _mesh(parent: Node3D, mesh: Mesh, at: Vector3, material: Material) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -173,17 +279,14 @@ func _stadium_band(inner: float, outer: float, height_value: float, material: Ma
 	for index in range(SEGMENTS):
 		var t0: float = float(index) / float(SEGMENTS)
 		var t1: float = float(index + 1) / float(SEGMENTS)
-		var a: Vector3 = _oval_point(t0, inner) + Vector3.UP * height_value
-		var b: Vector3 = _oval_point(t0, outer) + Vector3.UP * height_value
-		var c: Vector3 = _oval_point(t1, inner) + Vector3.UP * height_value
-		var d: Vector3 = _oval_point(t1, outer) + Vector3.UP * height_value
-		for point in [a, c, b, b, c, d]:
+		var corners: Array = [[t0, inner], [t1, inner], [t0, outer], [t0, outer], [t1, inner], [t1, outer]]
+		for corner in corners:
+			var point: Vector3 = _oval_point(corner[0], corner[1]) + Vector3.UP * height_value
 			builder.set_normal(Vector3.UP)
-			builder.set_uv(Vector2(point.x, point.z) * 0.045)
+			builder.set_uv(Vector2(float(corner[0]) * PERIMETER, float(corner[1]) - INNER_RADIUS))
 			builder.add_vertex(point)
 	var instance := _mesh(_environment_root, builder.commit(), Vector3.ZERO, material)
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
 
 func _filled_oval(radius: float, height_value: float, material: Material) -> void:
 	var builder := SurfaceTool.new()
@@ -288,271 +391,316 @@ func _build_lighting() -> void:
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("7696ab")
-	sky_material.sky_horizon_color = Color("d4dbd6")
-	sky_material.ground_bottom_color = Color("4c6047")
-	sky_material.ground_horizon_color = Color("b8c2ad")
-	sky_material.sky_curve = 0.28
+	var sky_material := ShaderMaterial.new()
+	var sky_shader := Shader.new()
+	sky_shader.code = SKY_SHADER
+	sky_material.shader = sky_shader
 	sky.sky_material = sky_material
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("cbdce4")
-	environment.ambient_light_energy = 0.24
+	environment.ambient_light_color = Color("cfe2ff")
+	environment.ambient_light_energy = 0.3
 	environment.ambient_light_sky_contribution = 0.0
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.fog_enabled = false
-	environment.fog_light_color = Color("c0ded6")
-	environment.fog_light_energy = 0.7
-	environment.fog_density = 0.0009
+	# Linear tonemapping keeps the saturated anime palette; a mild glow lets
+	# skill auras and highlights bloom.
+	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	environment.tonemap_exposure = 1.0
+	environment.adjustment_enabled = true
+	environment.adjustment_saturation = 1.04
+	environment.adjustment_contrast = 1.06
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.3
+	environment.glow_bloom = 0.04
+	environment.glow_hdr_threshold = 1.2
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("d4e8fb")
+	environment.fog_light_energy = 1.0
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_depth_begin = 260.0
+	environment.fog_depth_end = 900.0
+	environment.fog_depth_curve = 1.6
+	environment.fog_density = 0.85
+	environment.fog_sky_affect = 0.0
 	environment_node.environment = environment
 	add_child(environment_node)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38.0, -24.0, 0.0)
-	sun.light_color = Color("fff0db")
-	sun.light_energy = 0.48
-	sun.shadow_bias = 0.10
-	sun.shadow_opacity = 0.58
+	sun.rotation_degrees = Vector3(-46.0, -32.0, 0.0)
+	sun.light_color = Color("fff6e6")
+	sun.light_energy = 0.7
+	sun.shadow_bias = 0.06
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_opacity = 0.72
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 160.0
+	sun.directional_shadow_max_distance = 120.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
-
 
 func _build_track() -> void:
 	if geometry != null:
 		_build_course_track()
 		return
-	var grass: StandardMaterial3D = _material("#617657")
-	var pale: StandardMaterial3D = _material("#d9ded3")
-	var dark: StandardMaterial3D = _material("#304b4c")
-	_box(Vector3(0.0, -0.34, 0.0), Vector3(760.0, 0.5, 620.0), grass)
-	_filled_oval(INNER_RADIUS + TRACK_WIDTH + 6.0, -0.04, _material("#9b9b85"))
-	_filled_oval(INNER_RADIUS + TRACK_WIDTH + 2.1, 0.0, _material("#506849"))
+	var pale: StandardMaterial3D = _material("#fbfbf6", 0.4)
+	var dark: StandardMaterial3D = _material("#2b3f63")
+	_box(Vector3(0.0, -0.34, 0.0), Vector3(760.0, 0.5, 620.0), _material("#5f9a42"))
+	_filled_oval(INNER_RADIUS + TRACK_WIDTH + 6.0, -0.04, _material("#d9cdb0"))
+	_filled_oval(INNER_RADIUS + TRACK_WIDTH + 2.1, 0.0, _material("#4d8a36"))
 	var dirt: bool = str(course.get("surface", "Turf")).to_lower() == "dirt"
-	# A racecourse has continuous turf, not painted running lanes. Fine deterministic
-	# grain and a narrow maintained verge give scale without distracting stripes.
 	_stadium_band(INNER_RADIUS, INNER_RADIUS + TRACK_WIDTH, 0.055, _track_material(dirt))
-	_filled_oval(INNER_RADIUS - 0.3, 0.07, _material("#3e5a40"))
-	_filled_oval(INNER_RADIUS - 1.2, 0.08, _material("#5a7251"))
-	_stadium_band(INNER_RADIUS - 0.18, INNER_RADIUS + 0.02, 0.065, _material("#7e8e60"))
-	_stadium_band(INNER_RADIUS + TRACK_WIDTH, INNER_RADIUS + TRACK_WIDTH + 0.23, 0.065, _material("#7e8e60"))
-	# Thin tubular safety rails: two continuous runs, with low understated posts.
+	_filled_oval(INNER_RADIUS - 0.3, 0.07, _material("#4f9a3a"))
+	_filled_oval(INNER_RADIUS - 1.2, 0.08, _material("#78bd55"))
+	# Thick white tubular rails on posts, the signature racecourse frame.
 	for radius in [INNER_RADIUS - 0.50, INNER_RADIUS + TRACK_WIDTH + 0.75]:
 		for index in range(160):
 			var a: Vector3 = _oval_point(float(index) / 160.0, radius)
 			var b: Vector3 = _oval_point(float(index + 1) / 160.0, radius)
-			_beam(a + Vector3.UP * 0.40, b + Vector3.UP * 0.40, 0.023, pale)
+			_beam(a + Vector3.UP * 0.62, b + Vector3.UP * 0.62, 0.06, pale)
 			if index % 2 == 0:
-				_box(a + Vector3.UP * 0.20, Vector3(0.04, 0.40, 0.04), pale)
-	# Slim timing line and photo-finish posts replace the oversized overhead arch.
+				_box(a + Vector3.UP * 0.31, Vector3(0.07, 0.62, 0.07), pale)
 	_box(Vector3(FINISH_X, 0.083, INNER_RADIUS + TRACK_WIDTH * 0.5), Vector3(0.12, 0.012, TRACK_WIDTH), pale)
 	for z_value in [INNER_RADIUS - 1.2, INNER_RADIUS + TRACK_WIDTH + 1.35]:
 		_cylinder(Vector3(FINISH_X, 1.55, z_value), 0.09, 3.1, pale, -1.0, 8)
-		_box(Vector3(FINISH_X, 2.78, z_value), Vector3(0.16, 0.72, 0.62), dark)
-		_box(Vector3(FINISH_X - 0.10, 2.78, z_value), Vector3(0.035, 0.58, 0.46), pale)
+		_cylinder(Vector3(FINISH_X, 3.2, z_value), 0.5, 0.08, _material("#e8463f"), -1.0, 16).rotation.x = PI * 0.5
 	for marker_index in range(6):
 		var marker_point: Vector3 = _oval_point(float(marker_index) / 6.0, INNER_RADIUS + TRACK_WIDTH + 1.6)
 		_cylinder(marker_point + Vector3.UP * 0.7, 0.055, 1.4, pale, -1.0, 6)
 		var plate: MeshInstance3D = _box(marker_point + Vector3.UP * 1.43, Vector3(0.48, 0.38, 0.08), dark)
 		plate.look_at(Vector3(0.0, plate.position.y, 0.0), Vector3.UP)
 
-
 func _course_band(inner: float, outer: float, height_value: float, material: Material) -> void:
 	var builder := SurfaceTool.new()
 	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for route in geometry.render_routes():
 		var samples: PackedFloat32Array=route.samples
+		var along_scale: float = 1.0 if route.kind=="ring" else CourseGeometry.WORLD_SCALE
 		for index in range(samples.size()-1):
-			var a: Vector3 = _surface_point(route.kind,samples[index],inner)+Vector3.UP*height_value
-			var b: Vector3 = _surface_point(route.kind,samples[index],outer)+Vector3.UP*height_value
-			var c: Vector3 = _surface_point(route.kind,samples[index+1],inner)+Vector3.UP*height_value
-			var d: Vector3 = _surface_point(route.kind,samples[index+1],outer)+Vector3.UP*height_value
-			var vertices: Array = [a,c,b,b,c,d] if not geometry.clockwise else [a,b,c,b,d,c]
-			for point in vertices:
+			var corners: Array = [[samples[index],inner],[samples[index+1],inner],[samples[index],outer],[samples[index],outer],[samples[index+1],inner],[samples[index+1],outer]]
+			if geometry.clockwise:
+				corners = [corners[0],corners[2],corners[1],corners[3],corners[5],corners[4]]
+			for corner in corners:
 				builder.set_normal(Vector3.UP)
-				builder.set_uv(Vector2(point.x,point.z)*0.045)
-				builder.add_vertex(point)
+				builder.set_uv(Vector2(float(corner[0])*along_scale,float(corner[1])))
+				builder.add_vertex(_surface_point(route.kind,corner[0],corner[1])+Vector3.UP*height_value)
 	var instance := _mesh(_environment_root,builder.commit(),Vector3.ZERO,material)
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
 
 func _surface_point(kind: String,value: float,lateral: float) -> Vector3:
 	return geometry.surface_point(value,lateral) if kind=="ring" else geometry.point(value,lateral)
 
 
+func _course_wall(lateral: float, bottom: float, top: float, material: Material, step: float = 12.0) -> void:
+	# Vertical ribbon that follows the course (hedges and rail skirts).
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for route in geometry.render_routes(step):
+		var samples: PackedFloat32Array = route.samples
+		for index in range(samples.size()-1):
+			var a: Vector3 = _surface_point(route.kind,samples[index],lateral)
+			var b: Vector3 = _surface_point(route.kind,samples[index+1],lateral)
+			var normal: Vector3 = (b-a).cross(Vector3.UP).normalized()
+			var quad: Array = [a+Vector3.UP*bottom,b+Vector3.UP*bottom,a+Vector3.UP*top,a+Vector3.UP*top,b+Vector3.UP*bottom,b+Vector3.UP*top]
+			for point in quad:
+				builder.set_normal(normal)
+				builder.add_vertex(point)
+			for order in [0,2,1,3,5,4]:
+				builder.set_normal(-normal)
+				builder.add_vertex(quad[order])
+	var instance := _mesh(_environment_root,builder.commit(),Vector3.ZERO,material)
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func _build_course_track() -> void:
-	var pale: StandardMaterial3D = _material("#d9ded3")
-	var dark: StandardMaterial3D = _material("#304b4c")
-	_box(Vector3(0.0,minf(-0.8,geometry.bounds.position.y-0.55),0.0),Vector3(1100.0,0.5,850.0),_material("#617657"))
+	var pale: StandardMaterial3D = _material("#fbfbf6",0.4)
+	var dark: StandardMaterial3D = _material("#2b3f63")
+	var dirt: bool = str(course.get("surface","Turf")).to_lower()=="dirt"
+	_box(Vector3(0.0,minf(-0.8,geometry.bounds.position.y-0.55),0.0),Vector3(1100.0,0.5,850.0),_material("#5f9a42"))
 	# Surface, rails, markers and runners share this exact distance mapping.
-	# This replaces the old unrelated 1,200 m visual lap on every racecourse.
-	_course_band(-1.4,geometry.track_width+1.4,-0.035,_material("#506849"))
-	_course_band(0.0,geometry.track_width,0.055,_track_material(str(course.get("surface","Turf")).to_lower()=="dirt"))
-	_course_band(-0.04,0.02,0.065,_material("#7e8e60"))
-	_course_band(geometry.track_width,geometry.track_width+0.06,0.065,_material("#7e8e60"))
+	_course_band(-1.4,geometry.track_width+1.4,-0.035,_material("#4d8a36"))
+	_course_band(0.0,geometry.track_width,0.055,_track_material(dirt))
+	_course_band(-0.05,0.0,0.06,_material("#e9e4d2"))
+	_course_band(geometry.track_width,geometry.track_width+0.05,0.06,_material("#e9e4d2"))
+	# A JRA-style venue: a second course beside this one (dirt inside turf,
+	# turf outside dirt) adds depth without affecting the race coordinates.
+	if not geometry.straight_only:
+		if dirt: _course_band(geometry.track_width+0.55,geometry.track_width+2.6,0.03,_track_material(false))
+		else: _course_band(-2.6,-0.55,0.03,_track_material(true))
+	# Thick white rails with a skirt, and a trimmed hedge behind the outside rail.
+	var rail_height: float = 0.19
 	for route in geometry.render_routes(12.0):
 		var samples: PackedFloat32Array=route.samples
 		for lateral in [-0.14,geometry.track_width+0.14]:
 			for index in range(samples.size()-1):
 				var a: Vector3 = _surface_point(route.kind,samples[index],lateral)
 				var b: Vector3 = _surface_point(route.kind,samples[index+1],lateral)
-				_beam(a+Vector3.UP*0.30,b+Vector3.UP*0.30,0.012,pale)
-				if index%2==0: _box(a+Vector3.UP*0.15,Vector3(0.025,0.30,0.025),pale)
+				_beam(a+Vector3.UP*rail_height,b+Vector3.UP*rail_height,0.022,pale)
+				_box(a+Vector3.UP*rail_height*0.5,Vector3(0.022,rail_height,0.022),pale)
+	_course_wall(-0.14,rail_height-0.07,rail_height-0.012,pale)
+	_course_wall(geometry.track_width+0.14,rail_height-0.07,rail_height-0.012,pale)
+	_course_wall(geometry.track_width+0.45,0.0,0.24,_material("#3f8a3a"))
+	_course_wall(geometry.track_width+0.62,0.0,0.24,_material("#3f8a3a"))
+	_course_band(geometry.track_width+0.45,geometry.track_width+0.62,0.24,_material("#4f9c45"))
 	var finish: float = float(course.distance)
-	_course_marker(finish,"FINISH",pale,dark)
-	_course_marker(0.0,"START",_material("#c0d48a"),dark)
-	# Remaining-distance boards sit at actual race meters, not six arbitrary
-	# equally spaced places on a generic oval.
+	_course_marker(finish,"GOAL",pale,dark)
+	_course_marker(0.0,"START",_material("#ffd45c"),dark)
+	# Remaining-distance poles at actual race meters (red and white, JRA-like).
 	for remaining in range(200,int(finish),200):
-		var at: Vector3 = geometry.point(finish-float(remaining),geometry.track_width+0.5)
-		_cylinder(at+Vector3.UP*0.45,0.025,0.9,pale,-1.0,6)
+		var at: Vector3 = geometry.point(finish-float(remaining),geometry.track_width+0.3)
+		_cylinder(at+Vector3.UP*0.3,0.028,0.6,_material("#e84a4a") if remaining % 1000 == 0 else pale,-1.0,8)
 		var label := Label3D.new()
 		label.text = str(remaining)
-		label.position = at+Vector3.UP*1.02
-		label.font_size = 36
+		label.position = at+Vector3.UP*0.78
+		label.font_size = 40
 		label.pixel_size = 0.009
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.modulate = Color("f4edce")
-		label.outline_size = 5
+		label.modulate = Color("ffffff")
+		label.outline_modulate = Color("c0392b")
+		label.outline_size = 10
 		_environment_root.add_child(label)
-
 
 func _course_marker(meters: float, text_value: String, pale: Material, dark: Material) -> void:
 	var inside: Vector3 = geometry.point(meters,0.0)
 	var outside: Vector3 = geometry.point(meters,geometry.track_width)
-	_beam(inside+Vector3.UP*0.071,outside+Vector3.UP*0.071,0.025,pale)
-	for at in [inside,outside]:
-		_cylinder(at+Vector3.UP*0.65,0.035,1.3,pale,-1.0,8)
-		_box(at+Vector3.UP*1.15,Vector3(0.09,0.32,0.18),dark)
+	_beam(inside+Vector3.UP*0.068,outside+Vector3.UP*0.068,0.03,pale)
+	for at in [inside+(inside-outside).normalized()*0.2,outside+(outside-inside).normalized()*0.2]:
+		_cylinder(at+Vector3.UP*0.55,0.035,1.1,pale,-1.0,10)
+		var disc := _cylinder(at+Vector3.UP*1.15,0.17,0.03,_material("#e8463f") if text_value=="GOAL" else dark,-1.0,20)
+		disc.look_at(disc.position+(outside-inside).normalized(),Vector3.UP)
+		disc.rotate_object_local(Vector3.RIGHT,PI*0.5)
 	var label := Label3D.new()
 	label.text = text_value
 	label.position = outside+Vector3.UP*1.55
-	label.font_size = 42
+	label.font_size = 46
 	label.pixel_size = 0.012
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = Color("d9f1b3")
-	label.outline_size = 5
+	label.modulate = Color("ffffff")
+	label.outline_modulate = Color("c0392b") if text_value=="GOAL" else Color("2b3f63")
+	label.outline_size = 12
 	_environment_root.add_child(label)
 
-
 func _build_infield() -> void:
-	var pale := _material("#a8ad98")
-	var water := _material("#547d80", 0.28)
-	# Mown pitch, walking paths and a lily pond occupy the centre of the oval.
+	var pale := _material("#e9e2cf")
+	var water := _material("#4aa8d8", 0.2)
+	# Checkerboard-mown lawn, walking paths and a pond in the centre of the oval.
 	for stripe in range(13):
-		_box(Vector3(-43.0 + float(stripe) * 7.0, 0.10, 0.0), Vector3(7.0, 0.025, 34.0), _material("#526d49" if stripe % 2 == 0 else "#566f4c"))
+		_box(Vector3(-43.0 + float(stripe) * 7.0, 0.10, 0.0), Vector3(7.0, 0.025, 34.0), _material("#6fb84d" if stripe % 2 == 0 else "#7cc457"))
 	_box(Vector3(-8.0, 0.125, -4.0), Vector3(75.0, 0.035, 1.1), pale)
 	_box(Vector3(-30.0, 0.13, 0.0), Vector3(1.1, 0.035, 38.0), pale)
 	var pond := _cylinder(Vector3(35.0, 0.125, 4.0), 8.0, 0.035, water, -1.0, 36)
 	pond.scale.z = 1.55
-	var pond_bank := _cylinder(Vector3(35.0, 0.105, 4.0), 8.65, 0.035, _material("#788b65"), -1.0, 36)
+	var pond_bank := _cylinder(Vector3(35.0, 0.105, 4.0), 8.65, 0.035, _material("#d8cfae"), -1.0, 36)
 	pond_bank.scale.z = 1.53
 	for index in range(5):
-		var stone := _sphere(Vector3(28.0 + float(index) * 3.0, 0.28, 14.1 + sin(float(index)) * 0.8), Vector3(1.4, 0.8, 1.0), _material("#b6bfa9"))
+		var stone := _sphere(Vector3(28.0 + float(index) * 3.0, 0.28, 14.1 + sin(float(index)) * 0.8), Vector3(1.4, 0.8, 1.0), _material("#c9c6bd"))
 		stone.rotation.y = float(index) * 1.2
-	# Low club pavilion, two parasols and planter boxes.
-	_box(Vector3(-11.0, 1.3, -11.0), Vector3(12.0, 2.6, 5.0), _material("#b8b9a5"))
-	_box(Vector3(-11.0, 2.84, -11.0), Vector3(13.5, 0.4, 6.6), _material("#2f5962"))
+	_box(Vector3(-11.0, 1.3, -11.0), Vector3(12.0, 2.6, 5.0), _material("#f4f1ea"))
+	_box(Vector3(-11.0, 2.84, -11.0), Vector3(13.5, 0.4, 6.6), _material("#2f6fb5"))
 	for index in range(4):
-		_box(Vector3(-15.5 + float(index) * 3.0, 1.43, -8.45), Vector3(1.8, 1.3, 0.08), _material("#699fa5"))
+		_box(Vector3(-15.5 + float(index) * 3.0, 1.43, -8.45), Vector3(1.8, 1.3, 0.08), _material("#8fc8ef", 0.2))
 	for at in [Vector3(-9.0, 0.0, 8.0), Vector3(2.0, 0.0, 9.0)]:
-		_cylinder(at + Vector3.UP * 1.8, 0.07, 3.6, _material("#c9cab8"))
-		_cylinder(at + Vector3.UP * 3.55, 2.8, 0.9, _material("#e8e8ca"), 0.0, 8)
-		_cylinder(at + Vector3.UP * 0.78, 1.1, 0.15, _material("#b89b73"), -1.0, 12)
+		_cylinder(at + Vector3.UP * 1.8, 0.07, 3.6, _material("#f4f6f8"))
+		_cylinder(at + Vector3.UP * 3.55, 2.8, 0.9, _material("#ff8fa3"), 0.0, 8)
+		_cylinder(at + Vector3.UP * 0.78, 1.1, 0.15, _material("#c89b6d"), -1.0, 12)
 	for index in range(9):
 		_tree(Vector3(-57.0 + float(index % 3) * 5.0, 0.0, -11.0 + float(index / 3) * 9.0), 0.72 + _rng.randf() * 0.32)
 	for x_value in [-20.0, -2.0, 16.0]:
-		_box(Vector3(x_value, 0.30, 18.0), Vector3(7.0, 0.6, 1.5), _material("#e9e2c9"))
+		_box(Vector3(x_value, 0.30, 18.0), Vector3(7.0, 0.6, 1.5), _material("#f4efe2"))
 		for flower in range(7):
-			_sphere(Vector3(x_value - 2.7 + float(flower) * 0.9, 0.80, 18.0), Vector3(1.0, 0.9, 1.0), _material("#aa7880" if flower % 2 == 0 else "#b0ad72"))
-
+			_sphere(Vector3(x_value - 2.7 + float(flower) * 0.9, 0.80, 18.0), Vector3(1.0, 0.9, 1.0), _material(["#ff7a9a", "#ffd45c", "#ffffff"][flower % 3]))
 
 func _build_stadium() -> void:
-	var concrete := _material("#aeb4a8")
-	var navy := _material("#30464d")
-	var mint := _material("#798b7d")
-	var lime := _material("#80977d")
-	# Back-straight grandstand with deep tier shadows and alternating seat blocks.
-	for tier in range(7):
-		_box(Vector3(0.0, 0.65 + float(tier) * 1.0, -48.0 - float(tier) * 1.55), Vector3(112.0, 1.1 + float(tier) * 2.0, 1.65), concrete)
-		for block in range(12):
-			var material: Material = _material("#4c6d71" if (block + tier) % 3 != 0 else "#6e8270")
-			_box(Vector3(-51.0 + float(block) * 9.2, 1.35 + float(tier) * 2.0, -48.1 - float(tier) * 1.55), Vector3(7.8, 0.22, 1.30), material)
-			for spectator in range(3):
-				var person_x: float = -53.0 + float(block) * 9.2 + float(spectator) * 2.1
-				var person_y: float = 1.55 + float(tier) * 2.0
-				_box(Vector3(person_x, person_y, -48.05 - float(tier) * 1.55), Vector3(0.44, 0.53, 0.36), _material(["#b9aa8e", "#956d61", "#3c6269", "#638183", "#929b78"][(_rng.randi() % 5)]))
-	_box(Vector3(0.0, 15.1, -56.8), Vector3(118.0, 0.36, 21.0), navy)
-	_box(Vector3(0.0, 14.72, -46.0), Vector3(119.0, 0.22, 0.36), lime)
-	for x_value in [-54.0, -27.0, 0.0, 27.0, 54.0]:
-		_box(Vector3(x_value, 7.7, -62.0), Vector3(0.7, 15.4, 0.7), navy)
-	_box(Vector3(0.0, 2.0, -44.4), Vector3(111.0, 2.1, 0.38), mint)
-	for index in range(6):
-		var x_value: float = -45.0 + float(index) * 18.0
-		_box(Vector3(x_value, 1.9, -44.14), Vector3(15.0, 0.85, 0.1), navy if index % 2 == 0 else lime)
+	var concrete := _material("#d3dae3")
+	var steel := _material("#c9d2dc", 0.4)
+	var navy := _material("#26406e")
+	var accent := _material("#3fa7e0")
+	var glass := _material("#8fc8ef", 0.2)
+	var crowd: ShaderMaterial = _shader("crowd", CROWD_SHADER)
+	# Main grandstand: three raked crowd tiers, glazed suites and a cantilever roof.
+	for tier in range(9):
+		var depth: float = -46.5 - float(tier) * 1.25
+		_box(Vector3(0.0, 0.45 + float(tier) * 0.78, depth), Vector3(118.0, 0.9 + float(tier) * 1.56, 1.3), crowd)
+	_box(Vector3(0.0, 7.9, -57.8), Vector3(118.0, 2.2, 1.2), glass)
+	_box(Vector3(0.0, 9.15, -57.6), Vector3(119.0, 0.3, 1.8), concrete)
+	for tier in range(5):
+		var depth: float = -59.0 - float(tier) * 1.2
+		_box(Vector3(0.0, 9.6 + float(tier) * 0.7, depth), Vector3(112.0, 0.8 + float(tier) * 1.4, 1.2), crowd)
+	_box(Vector3(0.0, 6.6, -63.5), Vector3(120.0, 13.2, 3.0), _material("#aebfd3"))
+	_box(Vector3(0.0, 16.4, -56.0), Vector3(124.0, 0.45, 20.0), _material("#5b79a8"))
+	_box(Vector3(0.0, 16.1, -45.9), Vector3(124.0, 1.0, 0.35), navy)
+	_box(Vector3(0.0, 15.45, -45.85), Vector3(124.0, 0.25, 0.3), accent)
+	for x_value in [-56.0, -37.0, -18.5, 0.0, 18.5, 37.0, 56.0]:
+		_box(Vector3(x_value, 8.0, -64.5), Vector3(0.9, 16.0, 0.9), steel)
+		_beam(Vector3(x_value, 16.0, -64.5), Vector3(x_value, 16.5, -47.0), 0.18, steel)
+	# Front rail, banners and a low trackside apron.
+	_box(Vector3(0.0, 0.55, -45.6), Vector3(118.0, 1.1, 0.3), concrete)
+	for index in range(8):
+		var x_value: float = -52.5 + float(index) * 15.0
+		_box(Vector3(x_value, 0.62, -45.42), Vector3(13.0, 0.75, 0.08), navy if index % 2 == 0 else accent)
+		if index % 2 == 1:
+			continue
 		var sponsor := Label3D.new()
-		sponsor.text = "HORIZON" if index % 2 == 0 else "RACE CLUB"
-		sponsor.position = Vector3(x_value, 1.98, -44.02)
-		sponsor.font_size = 48
+		sponsor.text = "HORIZON CUP" if index % 4 == 0 else "TWINKLE PARK"
+		sponsor.position = Vector3(x_value, 0.64, -45.36)
+		sponsor.font_size = 56
 		sponsor.pixel_size = 0.010
-		sponsor.modulate = Color("ecf5df") if index % 2 == 0 else Color("24404b")
+		sponsor.modulate = Color("ffffff")
 		sponsor.outline_size = 0
 		_environment_root.add_child(sponsor)
-	# Front terraces stay low so they never hide the race from the camera.
+	# Opposite terraces stay low so they never hide the race from the camera.
 	for tier in range(3):
-		_box(Vector3(-17.0, 0.4 + float(tier) * 0.48, 48.0 + float(tier) * 1.8), Vector3(70.0, 0.8 + float(tier) * 0.96, 1.7), concrete)
-		_box(Vector3(-17.0, 0.87 + float(tier) * 0.96, 48.0 + float(tier) * 1.8), Vector3(69.0, 0.14, 1.3), _material("#789994"))
-	# An infield scoreboard and four floodlights establish a real sporting venue.
-	_box(Vector3(15.0, 4.2, -19.0), Vector3(8.0, 3.8, 0.35), navy)
-	_box(Vector3(15.0, 6.16, -19.0), Vector3(8.1, 0.12, 0.40), lime)
-	for x_value in [11.0, 19.0]:
-		_box(Vector3(x_value, 1.5, -19.0), Vector3(0.4, 3.0, 0.4), navy)
+		_box(Vector3(-17.0, 0.4 + float(tier) * 0.48, 48.0 + float(tier) * 1.8), Vector3(70.0, 0.8 + float(tier) * 0.96, 1.7), crowd)
+	# Giant infield screen ("course vision") with a framed display.
+	_box(Vector3(15.0, 5.0, -19.2), Vector3(16.0, 6.4, 0.6), navy)
+	_box(Vector3(15.0, 5.1, -18.86), Vector3(15.0, 5.5, 0.08), _material("#163a7a"))
+	_box(Vector3(15.0, 8.35, -19.2), Vector3(16.4, 0.35, 0.7), accent)
+	for x_value in [9.0, 21.0]:
+		_box(Vector3(x_value, 1.0, -19.2), Vector3(0.6, 2.0, 0.6), steel)
 	var screen_label := Label3D.new()
-	screen_label.text = "HORIZON\nRACE DAY\n✦  GRAND PRIX  ✦"
-	screen_label.position = Vector3(15.0, 4.35, -18.78)
-	screen_label.font_size = 72
-	screen_label.pixel_size = 0.011
-	screen_label.modulate = Color("d9f1b3")
-	screen_label.outline_size = 0
+	screen_label.text = "HORIZON CUP\n✦  G I  ✦\nTWINKLE PARK"
+	screen_label.position = Vector3(15.0, 5.1, -18.78)
+	screen_label.font_size = 96
+	screen_label.pixel_size = 0.012
+	screen_label.modulate = Color("fff3b0")
+	screen_label.outline_modulate = Color("e84393")
+	screen_label.outline_size = 10
 	_environment_root.add_child(screen_label)
-	for at in [Vector3(-62.0, 0.0, -58.0), Vector3(62.0, 0.0, -58.0), Vector3(-60.0, 0.0, 57.0), Vector3(61.0, 0.0, 54.0)]:
-		_cylinder(at + Vector3.UP * 11.5, 0.23, 23.0, _material("#adbbb7"), 0.14, 8)
-		_box(at + Vector3.UP * 23.0, Vector3(5.7, 1.7, 0.65), navy)
+	for at in [Vector3(-66.0, 0.0, -60.0), Vector3(66.0, 0.0, -60.0), Vector3(-62.0, 0.0, 57.0), Vector3(63.0, 0.0, 54.0)]:
+		_cylinder(at + Vector3.UP * 12.5, 0.3, 25.0, steel, 0.18, 8)
+		_box(at + Vector3.UP * 25.0, Vector3(6.0, 1.8, 0.6), navy)
 		for bulb in range(5):
-			_box(at + Vector3(-2.0 + float(bulb), 23.0, 0.36), Vector3(0.62, 0.8, 0.08), _material("#fff4c6"))
-
+			_box(at + Vector3(-2.0 + float(bulb), 25.0, 0.34), Vector3(0.7, 0.9, 0.08), _material("#fffbe6"))
 
 func _tree(at: Vector3, size_value: float) -> void:
-	_cylinder(at + Vector3.UP * 1.5 * size_value, 0.28 * size_value, 3.0 * size_value, _material("#826f51"), 0.17 * size_value, 7)
-	_sphere(at + Vector3.UP * 4.2 * size_value, Vector3(4.1, 5.2, 4.0) * size_value, _material("#3c5d43"))
-	_sphere(at + Vector3(0.9, 5.0, 0.0) * size_value, Vector3(3.2, 3.7, 3.3) * size_value, _material("#5a7452"))
-
+	_cylinder(at + Vector3.UP * 1.5 * size_value, 0.3 * size_value, 3.0 * size_value, _material("#8a6a4a"), 0.18 * size_value, 7)
+	_sphere(at + Vector3.UP * 4.0 * size_value, Vector3(4.2, 4.6, 4.1) * size_value, _material("#3f9445"))
+	_sphere(at + Vector3(0.9, 5.2, 0.4) * size_value, Vector3(3.0, 3.2, 3.0) * size_value, _material("#5cb456"))
+	_sphere(at + Vector3(-0.8, 4.8, -0.6) * size_value, Vector3(2.6, 2.6, 2.6) * size_value, _material("#4ea64c"))
 
 func _build_scenery() -> void:
 	for index in range(42):
 		var t: float = float(index) / 42.0
 		var at: Vector3 = _oval_point(t, 53.0 + _rng.randf_range(-2.5, 4.0))
-		if at.z < -44.0 and absf(at.x) < 65.0:
+		if at.z < -44.0 and absf(at.x) < 66.0:
 			continue
 		_tree(at, _rng.randf_range(1.0, 1.7))
+	var towers: Array[String] = ["#dfe8f2", "#c8d8ea", "#f2efe8", "#b9cde3"]
 	for index in range(18):
 		var x_value: float = -145.0 + float(index) * 17.0
 		var height_value: float = _rng.randf_range(11.0, 29.0)
 		var z_value: float = -105.0 - _rng.randf_range(0.0, 26.0)
-		_box(Vector3(x_value, height_value * 0.5, z_value), Vector3(_rng.randf_range(8.0, 13.0), height_value, 9.0), _material("#94a7a5" if index % 2 == 0 else "#a4b4af"))
-		_box(Vector3(x_value, height_value + 0.2, z_value), Vector3(10.0, 0.4, 10.0), _material("#7a9190"))
+		_box(Vector3(x_value, height_value * 0.5, z_value), Vector3(_rng.randf_range(8.0, 13.0), height_value, 9.0), _material(towers[index % towers.size()]))
+		_box(Vector3(x_value, height_value + 0.2, z_value), Vector3(10.0, 0.4, 10.0), _material("#9fb3c8"))
 	for index in range(12):
 		var angle: float = float(index) * TAU / 12.0
-		var hill := _sphere(Vector3(cos(angle) * 340.0, 2.0, sin(angle) * 320.0), Vector3(195.0, 76.0 + _rng.randf() * 24.0, 160.0), _material("#a1b3ad" if index % 2 == 0 else "#aab9b2"))
+		var hill := _sphere(Vector3(cos(angle) * 340.0, 2.0, sin(angle) * 320.0), Vector3(195.0, 76.0 + _rng.randf() * 24.0, 160.0), _material("#8fbf86" if index % 2 == 0 else "#9dc99a"))
 		hill.rotation.y = _rng.randf() * TAU
-	# Wind flags echo the interface accent and give the venue a festival identity.
+	# Festival flags in bright primary colours.
+	var flags: Array[String] = ["#e84a5f", "#ffd45c", "#3fa7e0", "#5cc98a"]
 	for index in range(8):
 		var at := Vector3(-48.0 + float(index) * 14.0, 0.0, -69.0)
-		_cylinder(at + Vector3.UP * 7.0, 0.085, 14.0, _material("#dfe4cc"), -1.0, 6)
-		_box(at + Vector3(1.1, 12.8, 0.0), Vector3(2.3, 2.8, 0.06), _material("#80977d" if index % 2 == 0 else "#4d8690"))
-
+		_cylinder(at + Vector3.UP * 9.0, 0.09, 18.0, _material("#f4f6f8"), -1.0, 6)
+		_box(at + Vector3(1.2, 16.6, 0.0), Vector3(2.5, 2.8, 0.06), _material(flags[index % flags.size()]))
 
 func set_roster(new_roster: Array) -> void:
 	roster = new_roster.duplicate(true)
@@ -646,9 +794,18 @@ func _update_camera(_delta: float) -> void:
 	var subjects: Array[Vector3] = []
 	var subject_scales: Array[float] = []
 	var found_focus: bool = false
+	# TV-style broadcast shot of a shared field: track the selected runner's
+	# group rather than shrinking every runner to fit the whole strung-out field.
+	var group_center: float = NAN
+	if _camera_mode == 0 and _last_states.size() > 2:
+		for state_value in _last_states:
+			if int(state_value.get("id", 0)) == _focus_id and str(state_value.get("simulation_mode", "")) == "field":
+				group_center = float(state_value.get("distance", 0.0))
 	for state_value in _last_states:
 		var state: Dictionary = state_value
 		if _camera_mode == 1 and int(state.get("id", 0)) != _focus_id:
+			continue
+		if not is_nan(group_center) and absf(float(state.get("distance", 0.0)) - group_center) > BROADCAST_GROUP_METERS:
 			continue
 		focus_distance += float(state.get("distance", 0.0))
 		focus_lane += _display_lane(state) - 4.0

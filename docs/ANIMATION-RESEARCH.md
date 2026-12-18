@@ -34,3 +34,59 @@ This is a lightweight procedural approximation suitable for the current two-buil
 `tools/capture-review.gd` records actual app screens with labelled example builds. `tools/capture-motion.gd` records consecutive rendered frames from the same application and trace; the companion PowerShell tool encodes them as a GIF without synthesizing intermediate frames. The loop has an intentional end-to-start cut.
 
 Use the motion previews to inspect knee recovery, arm opposition, torso stability and secondary motion. Static screenshots cannot establish animation quality by themselves. Physical Android performance still needs on-device review.
+
+## v0.9 visual redesign
+
+Reviewed 18 December 2026. This redesign replaces the primitive-shape runners and the muted venue, which looked flat and unfinished next to the game the app models. The characters are still original and procedural: no model, texture, character design, clip or asset comes from Umamusume or Cygames.
+
+### What the public sources establish
+
+- **How Cygames builds its 3D characters** (Game Watch report on Cygames' Umamusume 3D model talk, <https://game.watch.impress.co.jp/docs/kikaku/1366154.html>):
+  - Shadow colour is a separately painted colour, not the base colour darkened.
+  - Rim light is applied to almost every character.
+  - Outlines are an inverted hull pushed out along smoothed normals.
+  - Eye highlights are a separate layer over the eye.
+- **Body proportions** are shared by all characters and uniformly scaled to each character's height (<https://game.watch.impress.co.jp/docs/kikaku/1366170.html>).
+- **Renderer features.** Godot 4.5 Compatibility supports glow (added in 4.3), depth fog, tonemapping and colour adjustments. It does not support depth of field, SSAO or SSR (<https://docs.godotengine.org/en/4.5/tutorials/rendering/renderers.html>).
+- **JRA furlong poles** mark the remaining distance every 200 m (<https://www.jra.go.jp/kouza/yougo/ha_list.html>).
+
+Values such as band softness, outline width, lean angles and colour choices are our own design choices, informed by race footage. They are not measured from the game.
+
+### Implementation
+
+- **Geometry and materials.** `runner_visual.gd` generates tapered swept tubes and ellipsoids with analytic normals and per-vertex colours. The vertex alpha selects the shading kind: cloth, skin, face, hair or metal. One shared toon material, with an outline pass, serves every runner, so each body segment is a single draw call (plus its outline).
+- **Toon shading.**
+  - Two lighting bands, with tinted shadows: violet on cloth, warm pink on skin.
+  - Faces use a softer terminator so the nose and cheeks never get harsh shadows.
+  - A view-dependent rim light.
+  - A head-height "angel ring" highlight on hair.
+  - A toon specular highlight on shoe plates.
+- **Outlines.** An inverted hull whose width is limited in screen pixels (scaled to the viewport height). Distant runners therefore keep thin lines instead of turning into dark blobs, and the line colour follows the underlying colour.
+- **Faces.** A decal shader draws the features on small grids projected onto the head:
+  - eyes: lash line, a gradient iris with a darker rim and pupil, two highlights and a lower reflection;
+  - brows, mouth and blush.
+  Blinking scales the eye pivots, as before.
+- **Character variety.** Each runner's ID deterministically selects:
+  - a hairstyle (high ponytail, twin tails, bob, long straight, side braid);
+  - eye and skin tone;
+  - a white forelock "blaze";
+  - an ear cover;
+  - a racing-silk jersey pattern.
+  The roster colour and hair colour still come from the build.
+- **Motion.** The same distance-driven gait drives the runner, so pausing, seeking and replaying still reproduce the exact pose, and the 30/60 fps equivalence still holds. Changes from before:
+  - forward lean grows with effort;
+  - a fuller arm pump;
+  - the head stays level;
+  - ears pin back with effort;
+  - hair and tail stream back with speed.
+  - Effects such as the aura animate from replay time, not shader `TIME`, so they freeze when the replay is paused.
+- **Venue.**
+  - Sky shader with flat cel clouds.
+  - Track shader with mowing stripes along the course, worn inside lanes and harrowed dirt.
+  - Cel (toon) diffuse on stadium materials.
+  - Depth fog only beyond 260 m, so the overview stays clear.
+  - The static stadium is still merged into fewer than 60 batches for mobile.
+
+### Limits
+
+These are still procedural shapes, not hand-sculpted, skinned models. There is no cloth or hair physics, no facial expression set and no motion-capture library. On weak Android GPUs the outline pass roughly doubles the runner draw calls; it is the first thing to disable if a device struggles.

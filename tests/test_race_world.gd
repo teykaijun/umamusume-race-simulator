@@ -76,6 +76,7 @@ func _run() -> void:
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 				await process_frame
+	await _check_broadcast_group()
 	print("%s: %d world framing/pause/seek checks" % ["PASS" if failures == 0 else "FAIL",checks])
 	quit(0 if failures == 0 else 1)
 
@@ -102,3 +103,33 @@ func _expect(value: bool,message: String) -> void:
 	if not value:
 		failures += 1
 		if failures <= 16: push_error(message)
+
+
+func _check_broadcast_group() -> void:
+	# Shared-field broadcast follows the selected runner's group like a TV shot.
+	root.size = Vector2i(1440,900)
+	var field: Array = []
+	for index in range(4):
+		field.append({"id":index,"name":"Runner %d" % index,"color":"#55ddd4","hair":"#87684d"})
+	var world: Node3D = RaceWorld.new()
+	root.add_child(world)
+	world.build_world({"distance":2400,"surface":"Turf","clockwise":true})
+	world.set_roster(field)
+	world.set_camera_safe_rect(Rect2(20.0 / 1440.0, 100.0 / 900.0, 1120.0 / 1440.0, 686.0 / 900.0))
+	world.set_camera_mode(0)
+	world.set_focus(1)
+	var states: Array = []
+	for index in range(4):
+		var state: Dictionary = field[index].duplicate()
+		state.merge({"distance":[600.0,604.0,598.0,680.0][index],"speed":20.0,"energy":0.7,"lane":float(index),"active_skill":"","simulation_mode":"field","lane_max":11.25})
+		states.append(state)
+	world.update_race(states,30.0,0.0)
+	var pixels: Vector2 = root.get_visible_rect().size
+	for index in range(3):
+		_expect(Rect2(Vector2.ZERO,pixels).has_point(world.camera.unproject_position(world._runners[index].position)),"Broadcast keeps the selected runner's group in shot")
+	states[3].distance = 900.0
+	world.update_race(states,30.0,0.0)
+	_expect(world.camera.position.distance_to(world._runners[1].position) < 40.0,"A distant runner does not shrink the broadcast shot")
+	root.remove_child(world)
+	world.queue_free()
+	await process_frame
