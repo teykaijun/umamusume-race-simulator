@@ -40,7 +40,7 @@ def pad(blob, fill):
 def thumbnail_index(document):
     vrm0 = document.get('extensions', {}).get('VRM', {}).get('meta', {})
     if 'texture' in vrm0:
-        return document['textures'][vrm0['texture']]['source']
+        return document['textures'][vrm0['texture']].get('source', -1)
     vrm1 = document.get('extensions', {}).get('VRMC_vrm', {}).get('meta', {})
     return vrm1.get('thumbnailImage', -1)
 
@@ -50,11 +50,11 @@ def normal_images(document):
     for material in document.get('materials', []):
         info = material.get('normalTexture')
         if info is not None:
-            found.add(document['textures'][info['index']]['source'])
+            found.add(document['textures'][info['index']].get('source', -1))
     for prop in document.get('extensions', {}).get('VRM', {}).get('materialProperties', []):
         index = prop.get('textureProperties', {}).get('_BumpMap')
         if index is not None:
-            found.add(document['textures'][index]['source'])
+            found.add(document['textures'][index].get('source', -1))
     return found
 
 
@@ -89,13 +89,14 @@ def main():
     thumb = thumbnail_index(document)
     normals = normal_images(document)
     for index, image in enumerate(document.get('images', [])):
-        if 'bufferView' not in image:
-            continue
+        mime = image.get('mimeType', 'image/png')
+        if 'bufferView' not in image or mime not in ('image/png', 'image/jpeg'):
+            continue  # WebP, KTX2 and external images are left as they are
         view = views[image['bufferView']]
         start = view.get('byteOffset', 0)
         blob = binary[start:start + view['byteLength']]
         limit = args.thumb_max if index == thumb else args.normal_max if index in normals else args.max
-        replacements[image['bufferView']] = resize(blob, image.get('mimeType', 'image/png'), limit)
+        replacements[image['bufferView']] = resize(blob, mime, limit)
     rebuilt = bytearray()
     for index, view in enumerate(views):
         start = view.get('byteOffset', 0)

@@ -17,6 +17,9 @@ shader_type sky;
 uniform vec3 top_color : source_color = vec3(0.2, 0.5, 0.93);
 uniform vec3 horizon_color : source_color = vec3(0.78, 0.9, 1.0);
 uniform vec3 ground_color : source_color = vec3(0.62, 0.78, 0.56);
+uniform vec3 cloud_shadow_color : source_color = vec3(0.82, 0.86, 0.97);
+uniform vec3 cloud_color : source_color = vec3(1.0);
+uniform vec3 sun_glow_color : source_color = vec3(1.0, 0.95, 0.85);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
@@ -41,11 +44,11 @@ void sky() {
 		float n = fbm(uv * 0.9 + vec2(3.1, 7.7));
 		float body = smoothstep(0.56, 0.6, n) * smoothstep(0.01, 0.16, h);
 		float shade = smoothstep(0.6, 0.72, fbm(uv * 0.9 + vec2(3.13, 7.66)));
-		vec3 cloud = mix(vec3(0.82, 0.86, 0.97), vec3(1.0), shade);
+		vec3 cloud = mix(cloud_shadow_color, cloud_color, shade);
 		color = mix(color, cloud, body * 0.96);
 	}
 	float sun = max(dot(d, normalize(vec3(0.42, 0.72, 0.55))), 0.0);
-	color += vec3(1.0, 0.95, 0.85) * pow(sun, 64.0) * 0.5;
+	color += sun_glow_color * pow(sun, 64.0) * 0.5;
 	COLOR = color;
 }
 """

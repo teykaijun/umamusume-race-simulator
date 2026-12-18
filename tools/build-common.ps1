@@ -105,7 +105,7 @@ function Get-ReleaseInputFiles([string]$Root, [string]$Target) {
     if ($Target -eq 'windows') { $paths += 'native/bin/uma_js_runtime.windows.x86_64.dll' }
     elseif ($Target -eq 'android') { $paths += @('native/bin/libuma_js_runtime.android.arm64.so', 'native/bin/libuma_js_runtime.android.arm32.so') }
     else { throw "Unknown export target: $Target" }
-    foreach ($directory in @('scripts', 'assets', 'data')) {
+    foreach ($directory in @('scripts', 'assets', 'data', 'addons')) {
         $paths += Get-ChildItem -LiteralPath (Join-Path $Root $directory) -File -Recurse |
             Where-Object { $_.Extension -ne '.import' } |
             ForEach-Object { $_.FullName.Substring($Root.Length + 1).Replace('\', '/') }

@@ -77,6 +77,16 @@ python3 tools/optimize-vrm.py MyCharacter.vrm MyCharacter-mobile.vrm --max 1024 
 - One VRM 1.0 sample (Seed-san) logs an addon script error while building its
   expression tracks. The model still loads and runs; only its expressions are
   missing, and the app does not use them.
+- Files are checked before they are decoded. A model is refused if it links
+  external files, or has more than 96 images, any image larger than 4096 px on
+  a side, more than 64 megapixels of textures in total, or more than 8 million
+  vertex or index elements. Only PNG, JPEG and WebP textures are accepted.
+- Props that are not skinned to the skeleton (for example the bottles beside
+  Seed-san's head) stay where the model author placed them and do not follow
+  the run.
+- VRM 1.0 models that rely on node constraints (such as the VRM Consortium's
+  constraint "twist" sample) import with errors and deform badly. Use a model
+  without constraints, or the built-in runner.
 - Models are loaded on the main thread the first time they are used, which can
   take about a second per model.
 - Physical Android devices have not been tested with VRM characters.

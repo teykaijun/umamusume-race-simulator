@@ -60,7 +60,7 @@ func configure(data: Dictionary) -> void:
 		var hair: Color = VrmLibrary.hair_color(model_id, Color(0, 0, 0, 0))
 		if hair.a > 0.0:
 			settings = data.duplicate()
-			settings["hair"] = "#" + hair.to_html(false)
+			settings["hair"] = "#" + hair.linear_to_srgb().to_html(false)
 	super.configure(settings)
 	if model == null:
 		return

@@ -14,8 +14,18 @@ const MODEL_DIRECTORY: String = "user://models"
 const MAX_BYTES: int = 96 * 1024 * 1024
 const GLB_MAGIC: int = 0x46546C67
 const JSON_CHUNK: int = 0x4E4F534A
-# GLTFDocument flags used by the editor importer: tangents, named skin binds.
-const IMPORT_FLAGS: int = 8 | 16
+const MAX_JSON_BYTES: int = 8 * 1024 * 1024
+# Decoded-size budget, checked before any texture or mesh is built: a small
+# file can otherwise expand into gigabytes of images.
+const MAX_IMAGES: int = 96
+const MAX_IMAGE_SIDE: int = 4096
+const MAX_TOTAL_PIXELS: int = 64 * 1024 * 1024
+const MAX_ACCESSOR_ELEMENTS: int = 8 * 1024 * 1024
+# GLTFDocument flags: generate tangents (8), named skin binds (16). VRM 0.x
+# needs named binds; VRM 1.0 renames bones after skins are built, so named
+# binds would no longer match and the skinning breaks.
+const IMPORT_FLAGS_VRM0: int = 8 | 16
+const IMPORT_FLAGS_VRM1: int = 8
 # Registration order follows the addon's plugin.gd: VRMC_vrm must run before
 # springBone (godot-vrm issue #137).
 const EXTENSIONS: Array[String] = [
@@ -27,7 +37,6 @@ const EXTENSIONS: Array[String] = [
 ]
 const VRM0_EXTENSION: String = "res://addons/vrm/vrm_extension.gd"
 
-static var _extensions: Array = []
 static var _scenes: Dictionary = {}
 static var _failures: Dictionary = {}
 static var _hair: Dictionary = {}
@@ -75,7 +84,7 @@ static func read_header(path: String) -> Dictionary:
 	if file.get_32() != GLB_MAGIC or file.get_32() != 2 or file.get_32() != size:
 		return _failure("This is not a VRM (binary glTF 2.0) file.")
 	var json_length: int = file.get_32()
-	if file.get_32() != JSON_CHUNK or json_length <= 0 or json_length > size - 20:
+	if file.get_32() != JSON_CHUNK or json_length <= 0 or json_length > mini(size - 20, MAX_JSON_BYTES):
 		return _failure("The model's glTF data is damaged.")
 	var parsed: Variant = JSON.parse_string(file.get_buffer(json_length).get_string_from_utf8())
 	if not parsed is Dictionary:
@@ -110,7 +119,92 @@ static func read_header(path: String) -> Dictionary:
 		return _failure("This glTF file has no VRM character data.")
 	for key in ["title", "author", "license"]:
 		meta[key] = str(meta.get(key, "")).replace("\n", " ").replace("\r", " ").strip_edges().left(80)
+	var budget: String = _check_budget(file, parsed, 20 + ((json_length + 3) & ~3), size)
+	if not budget.is_empty():
+		return _failure(budget)
 	return {"ok": true, "error": "", "version": version, "meta": meta, "bytes": size}
+
+
+## Reads each embedded image's dimensions from its PNG/JPEG/WebP header and
+## sums accessor sizes, so oversized models are refused before decoding.
+static func _check_budget(file: FileAccess, document: Dictionary, bin_chunk: int, size: int) -> String:
+	var too_big: String = "This model's textures or meshes are too large for the app (textures up to %d px, about %d megapixels in total). Shrink it with tools/optimize-vrm.py." % [MAX_IMAGE_SIDE, MAX_TOTAL_PIXELS / 1048576]
+	var images: Variant = document.get("images", [])
+	var views: Variant = document.get("bufferViews", [])
+	var accessors: Variant = document.get("accessors", [])
+	if not images is Array or not views is Array or not accessors is Array:
+		return "The model's glTF data is damaged."
+	if images.size() > MAX_IMAGES:
+		return too_big
+	var elements: int = 0
+	for accessor in accessors:
+		if not accessor is Dictionary:
+			return "The model's glTF data is damaged."
+		elements += maxi(0, int(accessor.get("count", 0)))
+	if elements > MAX_ACCESSOR_ELEMENTS:
+		return too_big
+	var data_start: int = bin_chunk + 8
+	var pixels: int = 0
+	for image in images:
+		if not image is Dictionary or not image.has("bufferView"):
+			return "Only VRM files with embedded textures are supported."
+		var view_index: int = int(image.bufferView)
+		if view_index < 0 or view_index >= views.size() or not views[view_index] is Dictionary:
+			return "The model's glTF data is damaged."
+		var view: Dictionary = views[view_index]
+		var offset: int = data_start + int(view.get("byteOffset", 0))
+		var length: int = int(view.get("byteLength", 0))
+		if offset < data_start or length <= 0 or offset + length > size:
+			return "The model's glTF data is damaged."
+		file.seek(offset)
+		var dimensions: Vector2i = _image_size(file.get_buffer(mini(length, 65536)))
+		if dimensions.x <= 0 or dimensions.y <= 0:
+			return "The model contains a texture format the app cannot check (use PNG, JPEG or WebP)."
+		if dimensions.x > MAX_IMAGE_SIDE or dimensions.y > MAX_IMAGE_SIDE:
+			return too_big
+		pixels += dimensions.x * dimensions.y
+		if pixels > MAX_TOTAL_PIXELS:
+			return too_big
+	return ""
+
+
+static func _image_size(head: PackedByteArray) -> Vector2i:
+	var n: int = head.size()
+	# PNG: signature, then IHDR width/height (big-endian).
+	if n >= 24 and head[0] == 0x89 and head[1] == 0x50 and head[2] == 0x4E and head[3] == 0x47:
+		return Vector2i(_be32(head, 16), _be32(head, 20))
+	# JPEG: walk the markers to a start-of-frame segment.
+	if n >= 4 and head[0] == 0xFF and head[1] == 0xD8:
+		var at: int = 2
+		while at + 9 < n:
+			if head[at] != 0xFF:
+				return Vector2i.ZERO
+			var marker: int = head[at + 1]
+			if marker == 0xFF:
+				at += 1
+				continue
+			var segment: int = (head[at + 2] << 8) | head[at + 3]
+			if marker >= 0xC0 and marker <= 0xCF and marker != 0xC4 and marker != 0xC8 and marker != 0xCC:
+				return Vector2i((head[at + 7] << 8) | head[at + 8], (head[at + 5] << 8) | head[at + 6])
+			if segment < 2:
+				return Vector2i.ZERO
+			at += 2 + segment
+		return Vector2i.ZERO
+	# WebP: lossy (VP8), lossless (VP8L) or extended (VP8X).
+	if n >= 30 and head.slice(0, 4).get_string_from_ascii() == "RIFF" and head.slice(8, 12).get_string_from_ascii() == "WEBP":
+		var kind: String = head.slice(12, 16).get_string_from_ascii()
+		if kind == "VP8 ":
+			return Vector2i(((head[27] << 8) | head[26]) & 0x3FFF, ((head[29] << 8) | head[28]) & 0x3FFF)
+		if kind == "VP8L":
+			var bits: int = head[21] | (head[22] << 8) | (head[23] << 16) | (head[24] << 24)
+			return Vector2i((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+		if kind == "VP8X":
+			return Vector2i((head[24] | (head[25] << 8) | (head[26] << 16)) + 1, (head[27] | (head[28] << 8) | (head[29] << 16)) + 1)
+	return Vector2i.ZERO
+
+
+static func _be32(bytes: PackedByteArray, at: int) -> int:
+	return (bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]
 
 
 ## Instantiates a cached model scene, or returns null when it cannot load.
@@ -227,34 +321,34 @@ static func clear_cache() -> void:
 	_failures.clear()
 
 
-static func _register_extensions() -> void:
-	if not _extensions.is_empty() or Engine.is_editor_hint():
-		return
-	for path in EXTENSIONS:
-		var extension: GLTFDocumentExtension = load(path).new()
-		_extensions.append(extension)
-		GLTFDocument.register_gltf_document_extension(extension)
-
-
 static func _load_scene(path: String) -> PackedScene:
 	var header: Dictionary = read_header(path)
 	if not bool(header.ok):
 		return null
-	_register_extensions()
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
 	state.handle_binary_image = GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED
 	state.set_additional_data(&"vrm/head_hiding_method", 0)
-	# The VRM 0.x extension is registered only for the load it handles.
-	var legacy: GLTFDocumentExtension = null
+	# Extensions are registered only for the load they handle. Registration is
+	# global, and an extension keeps references to the model it imported; left
+	# registered, those GPU resources outlive the renderer and exit hangs.
+	var extensions: Array[GLTFDocumentExtension] = []
+	if not Engine.is_editor_hint():
+		for extension_path in EXTENSIONS:
+			var extension: GLTFDocumentExtension = load(extension_path).new()
+			extensions.append(extension)
+			GLTFDocument.register_gltf_document_extension(extension)
 	if int(header.version) == 0:
-		legacy = load(VRM0_EXTENSION).new()
+		var legacy: GLTFDocumentExtension = load(VRM0_EXTENSION).new()
+		extensions.append(legacy)
 		GLTFDocument.register_gltf_document_extension(legacy, true)
 	var root: Node = null
-	if document.append_from_file(path, state, IMPORT_FLAGS) == OK:
+	var flags: int = IMPORT_FLAGS_VRM0 if int(header.version) == 0 else IMPORT_FLAGS_VRM1
+	if document.append_from_file(path, state, flags) == OK:
 		root = document.generate_scene(state)
-	if legacy != null:
-		GLTFDocument.unregister_gltf_document_extension(legacy)
+	for extension in extensions:
+		GLTFDocument.unregister_gltf_document_extension(extension)
+	extensions.clear()
 	if root == null:
 		return null
 	if not root is Node3D or root.get_node_or_null("%GeneralSkeleton") == null:

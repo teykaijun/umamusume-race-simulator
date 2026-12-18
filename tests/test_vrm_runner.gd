@@ -107,6 +107,55 @@ func _check_headers() -> void:
 	_expect(not bool(VrmLibrary.read_header(truncated).ok), "Truncated VRM files are rejected")
 	DirAccess.remove_absolute(plain)
 	DirAccess.remove_absolute(truncated)
+	# Textures are measured from their headers before anything is decoded.
+	var sized: String = "user://vrm-test-sized.vrm"
+	_write_glb(sized, {"name": "Small"}, 1, _png_header(512, 512))
+	var small: Dictionary = VrmLibrary.read_header(sized)
+	_expect(bool(small.ok) and int(small.version) == 1, "VRM 1.0 headers with small textures are accepted")
+	_expect(str(small.get("meta", {}).get("title", "")) == "Small", "VRM 1.0 metadata is read")
+	_write_glb(sized, {"name": "Huge"}, 1, _png_header(8192, 8192))
+	var huge: Dictionary = VrmLibrary.read_header(sized)
+	_expect(not bool(huge.ok) and "too large" in str(huge.error), "Textures larger than 4096 px are refused before decoding")
+	_write_glb(sized, {"title": "Odd"}, 0, PackedByteArray([1, 2, 3, 4, 5, 6, 7, 8]))
+	_expect(not bool(VrmLibrary.read_header(sized).ok), "Textures in unknown formats are refused")
+	DirAccess.remove_absolute(sized)
+
+
+## A PNG signature and IHDR chunk claiming the given size, with no pixel data.
+func _png_header(width: int, height: int) -> PackedByteArray:
+	var bytes := PackedByteArray([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52])
+	for value in [width, height]:
+		bytes.append_array(PackedByteArray([(value >> 24) & 255, (value >> 16) & 255, (value >> 8) & 255, value & 255]))
+	bytes.append_array(PackedByteArray([8, 6, 0, 0, 0, 0, 0, 0, 0]))
+	return bytes
+
+
+## Writes a minimal binary glTF whose one embedded image is `image`.
+func _write_glb(path: String, meta: Dictionary, version: int, image: PackedByteArray) -> void:
+	var binary: PackedByteArray = image.duplicate()
+	while binary.size() % 4 != 0:
+		binary.append(0)
+	var document: Dictionary = {
+		"asset": {"version": "2.0"},
+		"buffers": [{"byteLength": binary.size()}],
+		"bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": image.size()}],
+		"images": [{"bufferView": 0, "mimeType": "image/png"}],
+		"extensions": {"VRMC_vrm": {"meta": meta}} if version == 1 else {"VRM": {"meta": meta}},
+	}
+	var json: PackedByteArray = JSON.stringify(document).to_utf8_buffer()
+	while json.size() % 4 != 0:
+		json.append(32)
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	out.store_32(VrmLibrary.GLB_MAGIC)
+	out.store_32(2)
+	out.store_32(28 + json.size() + binary.size())
+	out.store_32(json.size())
+	out.store_32(VrmLibrary.JSON_CHUNK)
+	out.store_buffer(json)
+	out.store_32(binary.size())
+	out.store_32(0x004E4942)
+	out.store_buffer(binary)
+	out.close()
 
 
 func _check_loading() -> void:

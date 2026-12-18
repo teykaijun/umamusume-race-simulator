@@ -205,8 +205,9 @@ support before starting). The Android exporter adds a required
 the app from devices without Vulkan, but Android does not enforce `uses-feature`
 when an APK is sideloaded, so those devices still install it and use the fallback.
 
-The Windows export leaves ANGLE off. If Vulkan and Direct3D 12 both fail, the
-fallback uses the native OpenGL driver, as v0.8.4 did. Custom shaders read
+The Windows package ships only the executable and the native runtime DLL, not
+the ANGLE libraries. If Vulkan and Direct3D 12 both fail, the Compatibility
+fallback therefore runs on the native OpenGL driver, as v0.8.4 did. Custom shaders read
 `OUTPUT_IS_SRGB` to convert sRGB colours for linear lighting, and
 `race_world.gd` adjusts ambient, sun and saturation when
 `RenderingServer.get_current_rendering_method()` is not `gl_compatibility`.

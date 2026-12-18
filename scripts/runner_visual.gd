@@ -41,8 +41,9 @@ uniform float rim_strength = 0.32;
 uniform float ring_height = 0.085;
 varying float v_kind;
 varying vec3 v_local;
-// Colours are authored in sRGB. Compatibility lights in that space; Forward+
-// and Mobile light in linear space, so convert there.
+// Vertex colours arrive already passed through _linear() on the CPU, which
+// Compatibility shows as intended. Forward+ and Mobile light in linear space,
+// so they apply the curve once more; that keeps all three renderers alike.
 vec3 to_linear(vec3 c) { return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }
 void vertex() {
 	v_kind = COLOR.a;
