@@ -19,6 +19,15 @@ following components. Keep the accompanying source ZIP with binary distributions
   The Windows DLL and Android libraries embed this runtime. Rebuild instructions
   and official source archive checksum are in `native/README.md`.
 - **Godot Engine 4.5.2 stable**: MIT license and third-party notices below.
+- **godot-vrm (V-Sekai)**: `addons/vrm/` and `addons/Godot-MToon-Shader/` are
+  unmodified copies from https://github.com/V-Sekai/godot-vrm at commit
+  `e15199f` (2026-07-08), used to load VRM / VRoid character models at runtime.
+  MIT licenses are kept in each folder and copied as `GODOT-VRM-LICENSE.txt` and
+  `GODOT-MTOON-SHADER-LICENSE.txt`. The repository's separately licensed sample
+  models were not copied.
+- **Sample VRM runner**: `assets/models/vrm/sample_runner.vrm` is the CC0 VRoid
+  sample avatar by pixiv Inc. / VRoid Project with resized textures; provenance
+  and checksums are in `assets/models/vrm/README.md`.
 - **LLVM compiler runtime / MinGW-w64**: native bridge builds link static
   compiler/startup support. Original notices are in `LLVM-RUNTIME-LICENSE.txt`,
   `MINGW-RUNTIME-LICENSE.txt` and `MINGW-W64-LICENSE.txt`.
@@ -37,7 +46,8 @@ resources. Keep the notices when redistributing builds.
 The source ZIP also includes `simulation` build inputs and lockfile, the native C
 bridge, exact upstream source, and tools needed to reproduce each release.
 Downloaded toolchains and `node_modules` are excluded; build scripts fetch pinned
-official tools locally. There are no official Umamusume character/game assets.
+official tools locally. There are no official Umamusume character/game assets. Imported VRM models
+stay on the user's device and keep their own licences.
 
 Original sources:
 

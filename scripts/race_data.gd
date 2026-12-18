@@ -171,7 +171,7 @@ static func default_field_roster(count: int = 9, region: String = "global") -> A
 static func _sample_build(id: int, title: String, color: String, hair: String) -> Dictionary:
 	var skills: Array[String] = []
 	return {
-		"id": id, "name": title, "color": color, "hair": hair,
+		"id": id, "name": title, "color": color, "hair": hair, "model": "",
 		"outfit_id": "", "star_count": 3, "unique_level": 1,
 		"strategy": 1, "speed": 1200, "stamina": 1000,
 		"power": 1000, "guts": 800, "wisdom": 1000,

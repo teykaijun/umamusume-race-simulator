@@ -3,6 +3,7 @@ extends RefCounted
 
 const RaceData = preload("res://scripts/race_data.gd")
 const BuildRating = preload("res://scripts/build_rating.gd")
+const VrmLibrary = preload("res://scripts/vrm_library.gd")
 const STAT_KEYS: Array[String] = ["speed", "stamina", "power", "guts", "wisdom"]
 const APTITUDE_KEYS: Array[String] = ["surface_aptitude", "distance_aptitude", "strategy_aptitude"]
 const CONDITIONS: Array[String] = ["Good", "Yielding", "Soft", "Heavy"]
@@ -101,6 +102,11 @@ static func validate(data: Variant, default_roster: Array, courses: Array) -> Di
 			clean[key] = _clamped_int(raw.get(key,0),0,{"training_wins":999,"fan_count":1000000000,"team_id":18,"arc_potential":100,"legendary_inn":1,"team_rank_s":1,"performance_levels":999}[key])
 		if not _is_number(raw.get("popularity",1)): return {}
 		clean.popularity = _clamped_int(raw.get("popularity",1),1,18)
+		# Appearance only: a VRM model id ("" is the built-in runner).
+		var model_value: Variant = raw.get("model", "")
+		clean.model = VrmLibrary.clean_model_id(model_value)
+		if model_value is String and not str(model_value).is_empty() and str(clean.model).is_empty():
+			notices.append("%s: an unsupported character model reference was replaced by the built-in runner." % clean.name)
 		var skills: Array[String] = []
 		var dropped: int = 0
 		var unavailable: bool = false

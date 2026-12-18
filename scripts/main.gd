@@ -10,6 +10,7 @@ const UmaBuildStore = preload("res://scripts/uma_build_store.gd")
 const BuildRating = preload("res://scripts/build_rating.gd")
 const SkillDataStore = preload("res://scripts/skill_data_store.gd")
 const SkillUpdateService = preload("res://scripts/skill_update_service.gd")
+const VrmLibrary = preload("res://scripts/vrm_library.gd")
 const INK = Color("172e38")
 const MUTED = Color("82969b")
 const ACCENT = Color("c9ef76")
@@ -85,6 +86,7 @@ var aptitude_pickers: Dictionary = {}
 var race_option_controls: Dictionary = {}
 var region_picker: OptionButton
 var outfit_button: Button
+var model_button: Button
 var star_input: SpinBox
 var unique_input: SpinBox
 var skills_button: Button
@@ -651,6 +653,10 @@ func _build_setup() -> void:
 	outfit_button = _button("Choose character / outfit",_show_outfit_picker)
 	runner_box.add_child(outfit_button)
 	editor_controls.append(outfit_button)
+	model_button = _button("Look · Built-in runner",_show_model_picker)
+	model_button.tooltip_text = "Choose the 3D character model for this runner. Appearance never changes the race."
+	runner_box.add_child(model_button)
+	editor_controls.append(model_button)
 	var identity_row = VBoxContainer.new()
 	star_input = _number_input(1,5,3)
 	star_input.prefix = "Stars "
@@ -1185,6 +1191,7 @@ func _load_runner_editor() -> void:
 	for key in skill_detail_inputs: skill_detail_inputs[key].set_value_no_signal(int(r.get(key,1 if key == "popularity" else 0)))
 	outfit_button.text = str(outfit.get("name","Choose character / outfit")).left(28)
 	outfit_button.tooltip_text = str(outfit.get("name","Choose character / outfit"))
+	if is_instance_valid(model_button): model_button.text = ("Look · " + VrmLibrary.display_name(str(r.get("model","")))).left(30)
 	_refresh_selected_skills()
 	loading_editor = false
 	_refresh_editor_rating()
@@ -1264,6 +1271,83 @@ func _set_unique_level(value: float) -> void:
 	roster[selected_runner].unique_level = int(value)
 	_apply_runner_edit()
 
+func _show_model_picker(message: String = "", failed: bool = false) -> void:
+	if _editing_locked(): return
+	_commit_pending_inputs()
+	_modal_heading("LOOK / RUNNER %02d" % (selected_runner+1),"Choose a character model.")
+	if not message.is_empty():
+		var notice = _label(message,15,Color("ff8a80") if failed else ACCENT)
+		notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		modal_content.add_child(notice)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	modal_content.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var current: String = str(roster[selected_runner].get("model",""))
+	var choices: Array = [["", "Built-in anime runner"], [VrmLibrary.SAMPLE_ID, "VRoid sample runner (CC0)"]]
+	for entry in VrmLibrary.list_imported():
+		var title: String = str(entry.meta.get("title",""))
+		var author: String = str(entry.meta.get("author",""))
+		choices.append([entry.model, (title if not title.is_empty() else str(entry.model).get_file().get_basename()) + (" · " + author if not author.is_empty() else "")])
+	for choice in choices:
+		var button := _button(("✓ " if choice[0] == current else "") + str(choice[1]).left(60),_set_runner_model.bind(choice[0]))
+		button.custom_minimum_size.y = 56 if touch_layout else 42
+		list.add_child(button)
+	list.add_child(_button("Import VRM file…",_import_vrm_file,true))
+	var note = _label("Load VRM 0.x or 1.0 characters exported from VRoid Studio. Imported models stay on this device and keep their own licences, so only use models you are allowed to use. Models are animated by the app's own running gait; the look never changes race results. Each different model adds loading time and memory, so phones run best with one or two models in a field.",13,MUTED)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(note)
+
+func _set_runner_model(model_id: String) -> void:
+	if _editing_locked(): return
+	var clean: String = VrmLibrary.clean_model_id(model_id)
+	if not clean.is_empty() and not VrmLibrary.is_available(clean):
+		_show_model_picker("That model file is no longer on this device.", true)
+		return
+	roster[selected_runner].model = clean
+	modal.hide()
+	_apply_runner_edit()
+	# Ordinary edits keep the runner visuals; a new look rebuilds them.
+	world.set_roster(roster)
+	world.set_focus(focused_runner)
+	_load_runner_editor()
+	status_label.text = "Runner %02d now uses %s." % [selected_runner+1, VrmLibrary.display_name(clean)]
+
+func _import_vrm_file() -> void:
+	if _editing_locked(): return
+	scenario_dialog = FileDialog.new()
+	var private_picker: bool = OS.get_name() == "Android" and not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE)
+	scenario_dialog.access = FileDialog.ACCESS_USERDATA if private_picker else FileDialog.ACCESS_FILESYSTEM
+	scenario_dialog.use_native_dialog = not test_mode and not private_picker
+	scenario_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	scenario_dialog.filters = PackedStringArray(["*.vrm ; VRM character model"])
+	scenario_dialog.title = "Import VRM character"
+	scenario_dialog.mode_overrides_title = false
+	if not private_picker:
+		var documents: String = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+		if not documents.is_empty(): scenario_dialog.current_dir = documents
+	scenario_dialog.canceled.connect(_close_scenario_file_dialog)
+	scenario_dialog.file_selected.connect(func(path: String):
+		_close_scenario_file_dialog()
+		_import_vrm_path(path)
+	)
+	add_child(scenario_dialog)
+	scenario_dialog_busy = true
+	scenario_dialog.popup_centered_ratio(0.8)
+
+func _import_vrm_path(path: String) -> void:
+	var imported: Dictionary = VrmLibrary.import_file(path)
+	if not bool(imported.ok):
+		_show_model_picker(str(imported.error), true)
+		return
+	var credit: String = ""
+	if bool(imported.meta.get("credit_required", false)):
+		credit = " Its licence asks for credit: " + str(imported.meta.get("author","the author")) + "."
+	_set_runner_model(str(imported.model))
+	status_label.text += credit
+
 func _copy_build() -> void:
 	if running or batch_running or preparing: return
 	if roster.size() == 2:
@@ -1285,7 +1369,7 @@ func _copy_to_runner(other: int) -> void:
 	_commit_pending_inputs()
 	var identity: Dictionary = roster[other]
 	var copied: Dictionary = roster[selected_runner].duplicate(true)
-	for key in ["id","name","color","hair"]: copied[key] = identity[key]
+	for key in ["id","name","color","hair","model"]: copied[key] = identity.get(key,"")
 	roster[other] = copied
 	modal.hide()
 	_apply_runner_edit()

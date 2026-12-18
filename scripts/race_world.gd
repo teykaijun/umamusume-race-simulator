@@ -1,7 +1,7 @@
 extends Node3D
 ## A lightweight original 3D stadium, shared by desktop and Android builds.
 
-const RunnerVisual = preload("res://scripts/runner_visual.gd")
+const RunnerVisual = preload("res://scripts/vrm_runner_visual.gd")
 const CourseGeometry = preload("res://scripts/course_geometry.gd")
 const LAP_METERS: float = 1200.0
 const HALF_STRAIGHT: float = 47.0
@@ -57,6 +57,7 @@ uniform bool dirt = false;
 uniform float width = 3.0;
 uniform float stripe_length = 1.7;
 varying vec3 world_position;
+vec3 to_linear(vec3 c) { return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p);
@@ -81,7 +82,7 @@ void fragment() {
 		float worn = smoothstep(0.35, 0.0, UV.y / width) * (0.5 + 0.5 * noise(world_position.xz * 3.0));
 		color = mix(color, vec3(0.4, 0.52, 0.26), worn * 0.3);
 	}
-	ALBEDO = color;
+	ALBEDO = OUTPUT_IS_SRGB ? color : to_linear(color);
 	ROUGHNESS = 1.0;
 }
 """
@@ -91,6 +92,7 @@ shader_type spatial;
 render_mode diffuse_toon, specular_disabled;
 uniform float cell = 0.55;
 varying vec3 world_position;
+vec3 to_linear(vec3 c) { return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void vertex() { world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -109,7 +111,7 @@ void fragment() {
 	vec3 seat = vec3(0.32, 0.42, 0.58);
 	vec3 color = mix(seat, shirt, body * step(0.12, hash(id + 7.0)));
 	color = mix(color, vec3(0.95, 0.8, 0.68) * (0.8 + 0.4 * hash(id + 3.0)), head * step(0.12, hash(id + 7.0)));
-	ALBEDO = color;
+	ALBEDO = OUTPUT_IS_SRGB ? color : to_linear(color);
 	ROUGHNESS = 1.0;
 }
 """
@@ -402,6 +404,11 @@ func _build_lighting() -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("cfe2ff")
 	environment.ambient_light_energy = 0.3
+	# Forward+ and Mobile add light in linear space, where the same energies read
+	# a little darker than in Compatibility.
+	var linear_lighting: bool = RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	if linear_lighting:
+		environment.ambient_light_energy = 0.42
 	environment.ambient_light_sky_contribution = 0.0
 	# Linear tonemapping keeps the saturated anime palette; a mild glow lets
 	# skill auras and highlights bloom.
@@ -410,6 +417,8 @@ func _build_lighting() -> void:
 	environment.adjustment_enabled = true
 	environment.adjustment_saturation = 1.04
 	environment.adjustment_contrast = 1.06
+	if linear_lighting:
+		environment.adjustment_saturation = 1.12
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.3
 	environment.glow_bloom = 0.04
@@ -429,7 +438,7 @@ func _build_lighting() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-46.0, -32.0, 0.0)
 	sun.light_color = Color("fff6e6")
-	sun.light_energy = 0.7
+	sun.light_energy = 0.86 if linear_lighting else 0.7
 	sun.shadow_bias = 0.06
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_opacity = 0.72

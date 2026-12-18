@@ -10,6 +10,7 @@ var frame_count: int = 96
 var frame_rate: int = 24
 var start_time: float = 35.0
 var failed: bool = false
+var models: PackedStringArray = []
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -21,6 +22,7 @@ func _run() -> void:
 		elif argument.begins_with("--frames="): frame_count = int(argument.trim_prefix("--frames="))
 		elif argument.begins_with("--fps="): frame_rate = int(argument.trim_prefix("--fps="))
 		elif argument.begins_with("--start-time="): start_time = float(argument.trim_prefix("--start-time="))
+		elif argument.begins_with("--models="): models = argument.trim_prefix("--models=").split(",")
 	if destination.is_empty() or DisplayServer.get_name() == "headless" or camera_name not in ["broadcast", "chase", "overview"]:
 		push_error("Motion capture requires a renderer, --motion-dir, and a valid camera.")
 		quit(1)
@@ -51,6 +53,9 @@ func _run() -> void:
 		build.wisdom = 1000
 		build.skills = ["200332", "200352"]
 	app.roster[1].speed = 1300
+	# Optional character models by runner index, e.g. --models=sample,,sample
+	for index in range(mini(models.size(), app.roster.size())):
+		app.roster[index].model = models[index]
 	app.roster[1].stamina = 1100
 	app.world.set_roster(app.roster)
 	app._load_runner_editor()

@@ -1,7 +1,10 @@
 # Building Uma Race Studio
 
 Version **0.8.4** uses **Godot 4.5.2 stable**, GDScript, the Compatibility renderer,
-and a native QuickJS-NG 0.17.0 bridge. Windows and Android execute the same pinned
+and a native QuickJS-NG 0.17.0 bridge. The unreleased source switches to Forward+
+on Windows and Mobile on Android, with automatic fallback to Compatibility (see
+[Renderers](#renderers)), and loads VRM characters with the vendored `addons/`
+(see [Character models](CHARACTER-MODELS.md)). Windows and Android execute the same pinned
 upstream Umalator JavaScript engine bundles. The Windows package contains an EXE
 with embedded game resources plus its required native DLL. Android is a
 development signed APK for sideloading.
@@ -190,6 +193,32 @@ checks pass. Normal application review captures did not show those warnings;
 this is recorded rather than suppressed. The runner suite checks 255 pose,
 ground-clearance and replay invariants. These are presentation tests, not a new
 claim of official-game calculation parity.
+
+## Renderers
+
+`project.godot` selects **Forward+** for desktop (`rendering_device/driver.windows`
+is Vulkan, with `fallback_to_d3d12`) and **Mobile** for Android. Both keep
+`fallback_to_opengl3`, so a device whose Vulkan driver is missing or fails to
+start runs the Compatibility renderer instead (Android also checks Vulkan 1.0.3
+support before starting). The Android exporter adds a required
+`android.hardware.vulkan.version` feature to the manifest. Google Play would hide
+the app from devices without Vulkan, but Android does not enforce `uses-feature`
+when an APK is sideloaded, so those devices still install it and use the fallback.
+
+The Windows export leaves ANGLE off. If Vulkan and Direct3D 12 both fail, the
+fallback uses the native OpenGL driver, as v0.8.4 did. Custom shaders read
+`OUTPUT_IS_SRGB` to convert sRGB colours for linear lighting, and
+`race_world.gd` adjusts ambient, sun and saturation when
+`RenderingServer.get_current_rendering_method()` is not `gl_compatibility`.
+
+To force the Compatibility renderer for testing or on a problematic device, run
+the editor or game with `--rendering-method gl_compatibility`. For an exported
+Android build, set `rendering/renderer/rendering_method.mobile` to
+`gl_compatibility` before exporting.
+
+Captures in this environment were made with Mesa lavapipe (software Vulkan) under
+Xvfb. Physical Windows GPUs and Android phones have not been tested with the new
+renderers.
 
 ## Skill data updates
 

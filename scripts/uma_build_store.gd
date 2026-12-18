@@ -9,7 +9,7 @@ const BUILD_KEYS: Array[String] = [
 	"name", "speed", "stamina", "power", "guts", "wisdom", "strategy", "mood",
 	"surface_aptitude", "distance_aptitude", "strategy_aptitude", "outfit_id", "star_count", "unique_level",
 	"skills", "training_wins", "fan_count", "team_id", "popularity", "arc_potential", "legendary_inn", "team_rank_s", "performance_levels",
-	"game_rating", "game_rating_region", "game_rating_signature",
+	"game_rating", "game_rating_region", "game_rating_signature", "model",
 ]
 
 static func document(runner: Dictionary, region: String, title: String, kind: String = "saved") -> Dictionary:

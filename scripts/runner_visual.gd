@@ -41,8 +41,12 @@ uniform float rim_strength = 0.32;
 uniform float ring_height = 0.085;
 varying float v_kind;
 varying vec3 v_local;
+// Colours are authored in sRGB. Compatibility lights in that space; Forward+
+// and Mobile light in linear space, so convert there.
+vec3 to_linear(vec3 c) { return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }
 void vertex() {
 	v_kind = COLOR.a;
+	if (!OUTPUT_IS_SRGB) { COLOR.rgb = to_linear(COLOR.rgb); }
 	v_local = VERTEX;
 }
 void fragment() {
@@ -67,6 +71,8 @@ void light() {
 	if (v_kind > 0.78 && v_kind < 0.92) { shade = skin_shade; }
 	else if (v_kind > 0.62 && v_kind < 0.78) { shade = mix(skin_shade, vec3(1.0), 0.35); soft = -0.32; }
 	else if (v_kind > 0.3 && v_kind < 0.62) { shade = hair_shade; }
+	// Linear lighting shows the full shade tint; soften it to match the cel look.
+	if (!OUTPUT_IS_SRGB) { shade = mix(shade, vec3(1.0), 0.38); }
 	float lit = smoothstep(soft - 0.035, soft + 0.035, ndl) * shadow;
 	DIFFUSE_LIGHT += mix(shade, vec3(1.0), lit) * LIGHT_COLOR / PI;
 	if (v_kind < 0.3) {
@@ -81,7 +87,9 @@ shader_type spatial;
 render_mode unshaded, cull_front, depth_draw_opaque, shadows_disabled;
 uniform float width = 0.0085;
 uniform float max_pixels = 2.3;
+vec3 to_linear(vec3 c) { return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }
 void vertex() {
+	if (!OUTPUT_IS_SRGB) { COLOR.rgb = to_linear(COLOR.rgb); }
 	vec4 view_position = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec3 view_normal = (MODELVIEW_MATRIX * vec4(NORMAL * width, 0.0)).xyz;
 	vec4 clip = PROJECTION_MATRIX * view_position;
@@ -104,6 +112,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque, shadows_disabled;
 varying vec2 v_feature;
 void vertex() { v_feature = UV2; }
+vec3 to_linear(vec3 c) { return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045))); }
 float ellipse(vec2 p, vec2 c, vec2 r) { vec2 d = (p - c) / r; return dot(d, d); }
 void fragment() {
 	vec2 uv = UV;
@@ -149,7 +158,7 @@ void fragment() {
 		}
 	}
 	if (alpha < 0.02) { discard; }
-	ALBEDO = color;
+	ALBEDO = OUTPUT_IS_SRGB ? color : to_linear(color);
 	ALPHA = alpha;
 }
 """

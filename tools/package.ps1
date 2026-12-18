@@ -80,7 +80,7 @@ Compress-Archive -LiteralPath $windowsFiles -DestinationPath $zipPath -Compressi
 # A direct allowlisted ZIP retains hidden ignore files and excludes tool settings/keys.
 $sourceZip = Join-Path $buildRoot "UmaRaceStudio-Source-v$Version.zip"
 $roots = @('project.godot', 'main.tscn', 'export_presets.cfg', 'README.md', 'LICENSE', '.gitignore',
-    'assets', 'scripts', 'tests', 'tools', 'docs', 'third_party', 'data', 'simulation', 'native')
+    'addons', 'assets', 'scripts', 'tests', 'tools', 'docs', 'third_party', 'data', 'simulation', 'native')
 if ($Version -in @('0.8.3','0.8.4')) {
     $roots += @('builds/build-reports/traffic-global-v0.8.2.json','builds/build-reports/traffic-global-v0.8.3.json')
 }

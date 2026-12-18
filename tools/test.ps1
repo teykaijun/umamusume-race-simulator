@@ -22,7 +22,7 @@ try {
     }
     $suiteNames = @{ native = 'test_runtime'; simulation = 'test_reference'; store = 'test_setup_store'; app = 'test_reference_app' }
     $tests = if ($Suite -eq 'all') {
-        @('test_runtime', 'test_reference', 'test_field_reference', 'test_setup_store', 'test_setup_autosave', 'test_scenarios', 'test_uma_builds', 'test_build_rating', 'test_reference_app', 'test_field_app', 'test_skill_review', 'test_runner_visual', 'test_race_world', 'test_course_geometry', 'test_skill_update_service', 'test_skill_data_store')
+        @('test_runtime', 'test_reference', 'test_field_reference', 'test_setup_store', 'test_setup_autosave', 'test_scenarios', 'test_uma_builds', 'test_build_rating', 'test_reference_app', 'test_field_app', 'test_skill_review', 'test_runner_visual', 'test_vrm_runner', 'test_race_world', 'test_course_geometry', 'test_skill_update_service', 'test_skill_data_store')
     } elseif ($Suite -eq 'field') {
         @('test_field_reference', 'test_field_app')
     } elseif ($Suite -eq 'store') {
@@ -32,7 +32,7 @@ try {
     } elseif ($Suite -eq 'updates') {
         @('test_skill_update_service', 'test_skill_data_store')
     } elseif ($Suite -eq 'visual') {
-        @('test_runner_visual', 'test_race_world', 'test_course_geometry')
+        @('test_runner_visual', 'test_vrm_runner', 'test_race_world', 'test_course_geometry')
     } else { @($suiteNames[$Suite]) }
     foreach ($test in $tests) {
         $logFile = Join-Path $logDir "$test.log"
