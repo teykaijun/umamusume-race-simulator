@@ -30,14 +30,14 @@ Get the latest builds from the **[Releases page](https://github.com/teykaijun/um
 
 | Platform | File | Requirements |
 | --- | --- | --- |
-| **Windows** | `UmaRaceStudio-Windows-v0.8.3.zip` | Windows 10/11 64-bit with an OpenGL 3.3 graphics driver |
-| **Android** | `UmaRaceStudio-Android-v0.8.3.apk` | Android 7.0+ (API 24), ARM64 or ARMv7, OpenGL ES 3.0, landscape |
-| **Source** | `UmaRaceStudio-Source-v0.8.3.zip` | Corresponding source for the GPL, including pinned upstream code |
+| **Windows** | `UmaRaceStudio-Windows-v0.8.4.zip` | Windows 10/11 64-bit with an OpenGL 3.3 graphics driver |
+| **Android** | `UmaRaceStudio-Android-v0.8.4.apk` | Android 7.0+ (API 24), ARM64 or ARMv7, OpenGL ES 3.0, landscape |
+| **Source** | `UmaRaceStudio-Source-v0.8.4.zip` | Corresponding source for the GPL, including pinned upstream code |
 
 Each release includes `SHA256SUMS.txt` for checking the downloads:
 
 ```powershell
-Get-FileHash .\UmaRaceStudio-Windows-v0.8.3.zip -Algorithm SHA256
+Get-FileHash .\UmaRaceStudio-Windows-v0.8.4.zip -Algorithm SHA256
 ```
 
 **Windows:** extract the whole ZIP and run `UmaRaceStudio.exe`. Keep `uma_js_runtime.windows.x86_64.dll` next to the EXE. The executable is unsigned, so SmartScreen may ask for confirmation (**More info → Run anyway**).
@@ -191,11 +191,12 @@ More detail:
 
 ## 📝 Changelog
 
-See **[docs/CHANGELOG.md](docs/CHANGELOG.md)**. Highlights of **v0.8.3**:
+See **[docs/CHANGELOG.md](docs/CHANGELOG.md)**. Highlights of **v0.8.4**:
 
-- Revised overtaking routes, front and side blocking, and the timers for pressure skills.
-- Global shared races account for the travel cost of changing lanes and running wide on all 119 courses.
-- Results → Skill activations shows the nearby runner and the contact time.
+- Races calculate in the background, so the app stays responsive (no Android "not responding" prompt).
+- A **Cancel calculation** button for races and paired comparisons. Closing the app stops a running calculation.
+- 1,000-sample comparisons on slower phones are no longer cut off by a 60-second limit.
+- Damaged data files show a clear message instead of a script error.
 
 ## 🤝 Contributing
 

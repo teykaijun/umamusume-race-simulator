@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.8.4 — Responsive calculations and cancellation, 2026-12-19
 
 - Calculate single races on a worker thread so the app keeps drawing while the simulator loads, instead of stalling the UI (and risking an Android "not responding" prompt).
 - Add **Cancel calculation** to the race and paired-comparison progress dialogs. Closing the app during a calculation now interrupts it instead of waiting for it to finish.

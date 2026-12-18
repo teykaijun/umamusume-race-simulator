@@ -1,6 +1,6 @@
 # Building Uma Race Studio
 
-Version **0.8.3** uses **Godot 4.5.2 stable**, GDScript, the Compatibility renderer,
+Version **0.8.4** uses **Godot 4.5.2 stable**, GDScript, the Compatibility renderer,
 and a native QuickJS-NG 0.17.0 bridge. Windows and Android execute the same pinned
 upstream Umalator JavaScript engine bundles. The Windows package contains an EXE
 with embedded game resources plus its required native DLL. Android is a
@@ -33,7 +33,7 @@ flag changes, rebuild with `tools/build-native.ps1 -Target all`. A successful
 Godot exit code is also checked against its log; script or resource errors stop
 the build instead of producing a misleading successful release.
 
-The deliverable is `builds/UmaRaceStudio-Windows-v0.8.3.zip`. Keep its EXE,
+The deliverable is `builds/UmaRaceStudio-Windows-v0.8.4.zip`. Keep its EXE,
 `uma_js_runtime.windows.x86_64.dll`, licenses and documentation together.
 Windows 64-bit and an OpenGL 3.3
 capable graphics driver are required. No separate Godot installation is needed
@@ -95,7 +95,7 @@ The Global course travel metrics are checked in. To reproduce them, use the nume
 ```powershell
 node simulation/test_field_coverage.mjs --region global --output builds/skill-coverage/execution-global-v0.8.3.json
 node simulation/test_field_coverage.mjs --region jp --output builds/skill-coverage/execution-jp-v0.8.3.json
-python tools/verify-release-payload.py 0.8.3
+python tools/verify-release-payload.py 0.8.4 0.8.3
 ```
 
 The scenario file picker uses Godot's [FileDialog API](https://docs.godotengine.org/en/4.5/classes/class_filedialog.html). Android 10+ native selection returns local paths in the 4.5 implementation; named private saves and JSON copy/paste work independently of that picker. No broad external-storage permission is requested. Physical Android file-provider behavior needs device testing.
