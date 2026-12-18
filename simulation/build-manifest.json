@@ -47,7 +47,7 @@
     },
     {
       "path": "simulation/field_effects.ts",
-      "sha256": "96690583aa9d2a157fc1f7aaa7dac56fb0c6bc808cff4b971fb2c77bafc0061e"
+      "sha256": "69b73ae45f6f30a62e4d7e587f60bb9d616c0baf38a6e499f64179239cfa15d1"
     },
     {
       "path": "simulation/field_jp_data.json",
@@ -91,7 +91,7 @@
     },
     {
       "path": "simulation/patches/global-fidelity.mjs",
-      "sha256": "dacac47119c223517e8227e0b7bf5f94614456810e0abbf1055c80d7d5be1ddf"
+      "sha256": "6c5bd535aac46a25ad35aa4765d3910502568b295123d1abcfd094844c84df0c"
     },
     {
       "path": "simulation/patches/jp-anniversary.mjs",
@@ -261,17 +261,18 @@
   "outputs": [
     {
       "path": "simulation/umalator_global.js",
-      "sha256": "6562fdae56df8f995e32213d316a36965285e53c3259a3847fb68d73c77c0eb8"
+      "sha256": "e8aef02d2c9796ac0be97fbe0a0e718b8193ad996448f78e32a130e1214daeb1"
     },
     {
       "path": "simulation/umalator_jp.js",
-      "sha256": "4bdf9b0d702571f78b7d232f86487e298d164fd68e3c9bfcfb6e8a5d62ec8772"
+      "sha256": "2f1c573260e26fe05be34b4cfb4f9886e183adaa383807bc360a379f48bc07c0"
     }
   ],
   "patches": {
     "global": [
       "opponent-base-wisdom-v1",
       "rushed-interval-timestep-v1",
+      "rushed-integer-roll-v1",
       "tokyo-dirt-corner90-v1",
       "spurt-mechanics-v1",
       "conserved-power-v1",
@@ -281,6 +282,7 @@
     "jp": [
       "opponent-base-wisdom-v1",
       "rushed-interval-timestep-v1",
+      "rushed-integer-roll-v1",
       "tokyo-dirt-corner90-v1",
       "spurt-mechanics-v1",
       "conserved-power-v1",

@@ -91,15 +91,16 @@ api.applyFieldSpecialEffect(runaway,{type:6,modifier:0,duration:-1},0);
 same(runaway.solver.posKeepStrategy,5,'Runaway effect establishes runaway pacing');
 throws(()=>api.applyFieldSpecialEffect({solver:{horse:{strategy:1}}},{type:6,modifier:0,duration:-1},0),'Missing pre-constructor promotion cannot silently keep incorrect HP');
 function makeRushed(wisdom=600,roll=.12){const r={solver:{horse:{wisdom},sectionLength:100,isRushed:false,
-  rushedSection:-1,rushedEnterPosition:-1,rushedRng:{random(){r.rolls++;return roll;},uniform(n){check(n===8,'Rushed section uses eight candidates');return 7;}},
+  rushedSection:-1,rushedEnterPosition:-1,rushedRng:{random(){r.rolls++;return roll;},uniform(n){if(n===100){r.rolls++;return Math.floor(roll*100);}check(n===8,'Rushed section uses eight candidates');return 7;}},
   endRushedState(){r.ends++;this.isRushed=false;}},rolls:0,ends:0};return r;}
-const normal=makeRushed();near(api.configureFieldRushed(normal,true),(6.5/Math.log10(61))**2/100,'Rushed uses post-green wisdom equation');
+const normal=makeRushed();near(api.configureFieldRushed(normal,true),Math.ceil((6.5/Math.log10(61))**2)/100,'Rushed uses post-green wisdom equation with the game integer lottery');
 same(normal.solver.rushedSection,9,'Uniform upper section is9');same(normal.solver.rushedEnterPosition,900,'Rushed entry uses section position');
 api.configureFieldRushed(normal,true);same(normal.rolls,1,'Reconfiguration does not reroll');
+const integerDraw=makeRushed(600,.135);api.configureFieldRushed(integerDraw,true);same(integerDraw.solver.rushedSection,9,'13.26% rushes on integer draw 13, as the game compares with an integer 0-99');
 const restraint=makeRushed(660,.12);const e29=raw['202161'].alternatives[0].effects.find(e=>e.type===29);
 same(e29.modifier,-30000,'Bundled Restraint raw value');
 api.applyFieldSpecialEffect(restraint,{type:29,modifier:e29.modifier/10000,duration:-1},0);
-near(api.configureFieldRushed(restraint,true),(6.5/Math.log10(67))**2/100-.03,'Restraint subtracts3percentage points once after wisdom+60');
+near(api.configureFieldRushed(restraint,true),Math.ceil((6.5/Math.log10(67))**2-3)/100,'Restraint subtracts3percentage points once after wisdom+60');
 same(restraint.solver.rushedSection,-1,'Actual same roll falls outside reduced Restraint chance');
 throws(()=>api.applyFieldSpecialEffect(restraint,{type:29,modifier:-3,duration:-1},0),'A late probability effect cannot silently alter an already drawn lottery');
 const disabled=makeRushed();same(api.configureFieldRushed(disabled,false),0,'User disabled Rushed stays disabled');same(disabled.rolls,0,'Disabled Rushed consumes no RNG');

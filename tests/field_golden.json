@@ -15782,6 +15782,7 @@
           "patches": [
             "opponent-base-wisdom-v1",
             "rushed-interval-timestep-v1",
+            "rushed-integer-roll-v1",
             "tokyo-dirt-corner90-v1",
             "spurt-mechanics-v1",
             "conserved-power-v1",
@@ -162157,6 +162158,7 @@
           "patches": [
             "opponent-base-wisdom-v1",
             "rushed-interval-timestep-v1",
+            "rushed-integer-roll-v1",
             "tokyo-dirt-corner90-v1",
             "spurt-mechanics-v1",
             "conserved-power-v1",
@@ -356961,6 +356963,7 @@
           "patches": [
             "opponent-base-wisdom-v1",
             "rushed-interval-timestep-v1",
+            "rushed-integer-roll-v1",
             "tokyo-dirt-corner90-v1",
             "spurt-mechanics-v1",
             "conserved-power-v1",
@@ -545741,6 +545744,7 @@
           "patches": [
             "opponent-base-wisdom-v1",
             "rushed-interval-timestep-v1",
+            "rushed-integer-roll-v1",
             "tokyo-dirt-corner90-v1",
             "spurt-mechanics-v1",
             "conserved-power-v1",
@@ -692511,6 +692515,7 @@
           "patches": [
             "opponent-base-wisdom-v1",
             "rushed-interval-timestep-v1",
+            "rushed-integer-roll-v1",
             "tokyo-dirt-corner90-v1",
             "spurt-mechanics-v1",
             "conserved-power-v1",
@@ -724964,6 +724969,7 @@
           "patches": [
             "opponent-base-wisdom-v1",
             "rushed-interval-timestep-v1",
+            "rushed-integer-roll-v1",
             "tokyo-dirt-corner90-v1",
             "spurt-mechanics-v1",
             "conserved-power-v1",
@@ -869783,6 +869789,7 @@
           "patches": [
             "opponent-base-wisdom-v1",
             "rushed-interval-timestep-v1",
+            "rushed-integer-roll-v1",
             "tokyo-dirt-corner90-v1",
             "spurt-mechanics-v1",
             "conserved-power-v1",

@@ -157,10 +157,14 @@ export function configureFieldRushed(runner:any,enabled:boolean,probabilityDelta
   const s=runner.solver;
   runner.fieldRushedConfigured=true;s.rushedKakari=enabled;
   s.rushedSection=-1;s.rushedEnterPosition=-1;
-  const chance=enabled?clamp((6.5/Math.log10(.1*s.horse.wisdom+1))**2/100+
-    ((runner.rushedProbabilityDeltaPoints??0)+probabilityDeltaPoints)/100,0,1):0;
+  // The game draws one integer 0-99 and rushes when the percentage exceeds it,
+  // so a fractional chance acts as its ceiling (9.74% behaves as 10%).
+  // Source: kachi-dev/uma-race-simulator src/sim/ai/temptation.rs lot_temptation.
+  const points=enabled?clamp((6.5/Math.log10(.1*s.horse.wisdom+1))**2+
+    (runner.rushedProbabilityDeltaPoints??0)+probabilityDeltaPoints,0,100):0;
+  const chance=enabled?Math.min(100,Math.ceil(points))/100:0;
   runner.fieldRushedProbability=chance;
-  if(enabled&&s.rushedRng.random()<chance) {
+  if(enabled&&points>s.rushedRng.uniform(100)) {
     s.rushedSection=2+s.rushedRng.uniform(8);
     s.rushedEnterPosition=s.sectionLength*s.rushedSection;
   }

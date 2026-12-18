@@ -11,7 +11,7 @@ const sourceHashes = {
   'uma-skill-tools/RaceSolver.ts': '64a6eef6f41f5754ff7afe9e6be26b33c4e3d8beed8c6466ab5e1c9904a9094e'
 };
 export function patchIds(region) {
-  return ['opponent-base-wisdom-v1', 'rushed-interval-timestep-v1', 'tokyo-dirt-corner90-v1', 'spurt-mechanics-v1', 'conserved-power-v1', ...(region === 'global' ? ['global-activation-flags-v1','global-movement-hp-v1'] : ['jp-stamina-contest-distance-v1','jp-november-december-skills-v1','jp-anniversary-wit-and-spurt-v1'])];
+  return ['opponent-base-wisdom-v1', 'rushed-interval-timestep-v1', 'rushed-integer-roll-v1', 'tokyo-dirt-corner90-v1', 'spurt-mechanics-v1', 'conserved-power-v1', ...(region === 'global' ? ['global-activation-flags-v1','global-movement-hp-v1'] : ['jp-stamina-contest-distance-v1','jp-november-december-skills-v1','jp-anniversary-wit-and-spurt-v1'])];
 }
 function replaceExactlyOnce(text, before, after, file) {
   if (text.split(before).length !== 2) throw new Error(`Reviewed patch no longer matches ${file}. Re-audit before building.`);
@@ -141,6 +141,10 @@ export function applyReviewedPatches(file, bytes, region) {
     text=replaceExactlyOnce(text,'if (s.perspective == Perspective.Self) {\n\t\t\t++this.activateCount',
       "if (s.skillId === 'asitame' || s.skillId === 'staminasyoubu') {\n\t\t\tthis.onSkillActivate(this, s.skillId, s.perspective);\n\t\t\treturn;\n\t\t}\n\t\tif (s.perspective == Perspective.Self) {\n\t\t\t++this.activateCount",file);
     text = replaceExactlyOnce(text, 'updateRushedState() {', 'updateRushedState(dt: number) {', file);
+    // The game's Rushed lottery compares the percentage with one integer draw
+    // from 0-99 (kachi-dev/uma-race-simulator temptation.rs), not a real number.
+    text = replaceExactlyOnce(text, 'if (this.rushedRng.random() < finalRushedChance) {',
+      'if (finalRushedChance * 100 > this.rushedRng.uniform(100)) {', file);
     text = replaceExactlyOnce(text, 'this.updateRushedState();', 'this.updateRushedState(dt);', file);
     text = replaceExactlyOnce(text, 'Math.floor((this.rushedTimer.t - 0.017) / 3)',
       'Math.floor((this.rushedTimer.t - dt) / 3)', file);
