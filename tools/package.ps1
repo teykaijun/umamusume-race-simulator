@@ -1,6 +1,6 @@
 <# Assemble versioned Windows/source ZIPs, notices, quick start and SHA-256 hashes. #>
 [CmdletBinding()]
-param([ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string]$Version = '0.8.3')
+param([ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string]$Version = '0.8.4')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'build-common.ps1')
@@ -81,7 +81,7 @@ Compress-Archive -LiteralPath $windowsFiles -DestinationPath $zipPath -Compressi
 $sourceZip = Join-Path $buildRoot "UmaRaceStudio-Source-v$Version.zip"
 $roots = @('project.godot', 'main.tscn', 'export_presets.cfg', 'README.md', 'LICENSE', '.gitignore',
     'assets', 'scripts', 'tests', 'tools', 'docs', 'third_party', 'data', 'simulation', 'native')
-if ($Version -eq '0.8.3') {
+if ($Version -in @('0.8.3','0.8.4')) {
     $roots += @('builds/build-reports/traffic-global-v0.8.2.json','builds/build-reports/traffic-global-v0.8.3.json')
 }
 if (Test-Path -LiteralPath (Join-Path $projectRoot 'CHANGELOG.md')) { $roots += 'CHANGELOG.md' }

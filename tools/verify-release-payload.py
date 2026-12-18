@@ -72,7 +72,7 @@ for kind in ['Windows','Source']:
         if kind=='Source':
             for required in ['simulation/field_jp_data.json','tools/export-jp-field-data.py','docs/REGIONAL-TRAFFIC-AUDIT.md','LICENSE']:
                 assert required in z.namelist(), required
-            if VERSION=='0.8.3':
+            if VERSION in ('0.8.3','0.8.4'):
                 for required in ['simulation/course_traffic_data.json','tools/export-course-traffic.py',
                                  'builds/build-reports/traffic-global-v0.8.2.json','builds/build-reports/traffic-global-v0.8.3.json']:
                     assert required in z.namelist(), required

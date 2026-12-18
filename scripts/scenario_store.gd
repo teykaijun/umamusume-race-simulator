@@ -5,7 +5,7 @@ const SetupStore = preload("res://scripts/setup_store.gd")
 const RaceData = preload("res://scripts/race_data.gd")
 const JsonFiles = preload("res://scripts/json_file_store.gd")
 const FORMAT: String = "uma-race-studio-scenario"
-const APP_VERSION: String = "0.8.3"
+const APP_VERSION: String = "0.8.4"
 const MAX_BYTES: int = 16 * 1024 * 1024
 
 
