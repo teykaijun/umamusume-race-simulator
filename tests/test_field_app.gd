@@ -66,6 +66,7 @@ func _run() -> void:
 	app._set_field_size(9)
 	if not "--ui-only" in OS.get_cmdline_user_args():
 		await _test_real_field()
+		await _test_cancellation()
 		await _test_jp_field()
 		await _test_grade_scenario()
 	await process_frame
@@ -160,6 +161,37 @@ func _test_real_field() -> void:
 		app._process(0.0)
 	_expect(not app.batch_running and app.batch_error.is_empty() and app.batch_results.size() == 2,"Compare builds still computes only the first two runners")
 	_expect(app.batch_context.roster.size() == 2 and app.batch_context.simulation_mode == "comparison","Paired result context records its distinct mode")
+	app.modal.hide()
+
+func _test_cancellation() -> void:
+	_expect(RaceEngine.batch_timeout_seconds(1000) > RaceEngine.batch_timeout_seconds(50) and RaceEngine.batch_timeout_seconds(1000) <= RaceEngine.MAX_TIMEOUT_SECONDS and RaceEngine.batch_timeout_seconds(10) >= RaceEngine.RACE_TIMEOUT_SECONDS,"Paired batch timeout grows with the sample count within the native limit")
+	var early = RaceEngine.new()
+	early.cancel()
+	early.setup(app.roster,app._race_course(),app.condition,app.race_seed)
+	_expect(early.error == RaceEngine.CANCELLED_ERROR,"A cancel issued before the engine starts is honoured")
+	var previous_engine = app.engine
+	app.modal.hide()
+	app._start_race()
+	_expect(app.preparing and app.race_thread != null,"A single race calculates on a worker thread")
+	app._cancel_calculation()
+	var start: int = Time.get_ticks_msec()
+	while app.preparing and Time.get_ticks_msec()-start < 30000:
+		await process_frame
+	_expect(not app.preparing and app.race_thread == null,"Cancelling a race returns promptly and releases its worker")
+	_expect(app.engine == previous_engine and not app.running,"A cancelled race leaves the previous race state in place")
+	_expect("cancelled" in app.status_label.text.to_lower() and not app.modal.visible,"A cancelled race closes the progress dialog without an error")
+	app.sample_count = 1000
+	app._start_batch()
+	_expect(app.batch_running and app.batch_engine != null,"A paired batch exposes its engine for cancellation")
+	await process_frame
+	app._cancel_calculation()
+	start = Time.get_ticks_msec()
+	while app.batch_running and Time.get_ticks_msec()-start < 30000:
+		await process_frame
+		app._process(0.0)
+	_expect(not app.batch_running and app.batch_error.is_empty() and Time.get_ticks_msec()-start < 30000,"Cancelling a 1000-sample batch stops it promptly without an error")
+	_expect("cancelled" in app.status_label.text.to_lower(),"The status line reports the cancelled comparison")
+	app.sample_count = 50
 	app.modal.hide()
 
 func _test_layout() -> void:

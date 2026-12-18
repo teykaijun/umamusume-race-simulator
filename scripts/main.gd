@@ -47,6 +47,11 @@ var last_results: Array = []
 var results_context: Dictionary = {}
 var last_race_setup: Dictionary = {}
 var batch_thread: Thread
+var batch_engine = null
+# A single race calculates on this worker so the UI keeps drawing (and Android
+# does not report the app as unresponsive) while the reference bundle loads.
+var race_thread: Thread
+var race_worker_engine = null
 var batch_running: bool = false
 var batch_results: Array = []
 var batch_context: Dictionary = {}
@@ -224,7 +229,9 @@ func _process(delta: float) -> void:
 	if batch_running and batch_thread != null and not batch_thread.is_alive():
 		var batch_output: Dictionary = batch_thread.wait_to_finish()
 		batch_error = str(batch_output.get("error",""))
+		var batch_cancelled: bool = batch_engine != null and batch_engine.is_cancelled()
 		batch_thread = null
+		batch_engine = null
 		batch_running = false
 		_set_editable(true)
 		main_button.disabled = false
@@ -236,6 +243,10 @@ func _process(delta: float) -> void:
 			batch_context["metadata"] = batch_output.get("metadata", {}).duplicate(true)
 			latest_result_kind = "batch"
 			_show_batch_results()
+		elif batch_cancelled:
+			batch_error = ""
+			modal.hide()
+			status_label.text = "Comparison cancelled. Your setup is unchanged."
 		else:
 			_show_simulation_error(batch_error)
 		pending_batch_context = {}
@@ -265,8 +276,24 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	_flush_setup()
+	# Interrupt running calculations so closing the app does not wait for them.
+	_cancel_calculation()
 	if batch_thread != null and batch_thread.is_started():
 		batch_thread.wait_to_finish()
+	batch_thread = null
+	if race_thread != null and race_thread.is_started():
+		race_thread.wait_to_finish()
+	race_thread = null
+
+## Cancels a race or paired batch that is still being calculated.
+func _cancel_calculation() -> void:
+	if race_worker_engine != null: race_worker_engine.cancel()
+	if batch_engine != null: batch_engine.cancel()
+
+func _add_cancel_button() -> void:
+	var cancel_button = _button("Cancel calculation", _cancel_calculation)
+	cancel_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	modal_content.add_child(cancel_button)
 
 func _notification(what: int) -> void:
 	if not setup_ready: return
@@ -885,12 +912,37 @@ func _start_race(replay_setup: Dictionary = {}) -> void:
 	main_button.disabled = true
 	_modal_heading("UMALATOR ENGINE", "Calculating the shared race…" if str(setup.get("simulation_mode","field")) == "field" else "Calculating your comparison…")
 	modal_content.add_child(_label("Applying game stats, skill conditions and course data.",17,MUTED))
+	_add_cancel_button()
+	# Publish the worker before yielding so Cancel works from the first frame.
+	var worker_engine = RaceEngine.new()
+	worker_engine.skill_data_override = setup.get("skill_data", {}).duplicate(true)
+	var roster_copy: Array = setup.roster.duplicate(true)
+	var course_copy: Dictionary = setup.course.duplicate(true)
+	var condition_copy: String = str(setup.condition)
+	var seed_copy: int = int(setup.seed)
+	var worker := Thread.new()
+	race_worker_engine = worker_engine
+	race_thread = worker
 	await get_tree().process_frame
-	await get_tree().process_frame
-	engine.skill_data_override = setup.get("skill_data", {}).duplicate(true)
-	engine.setup(setup.roster,setup.course,setup.condition,setup.seed)
+	if race_thread != worker: return
+	if worker.start(func(): worker_engine.setup(roster_copy,course_copy,condition_copy,seed_copy)) != OK:
+		worker_engine.error = "Could not start the race worker. Try again."
+	else:
+		while worker.is_alive():
+			await get_tree().process_frame
+		# _exit_tree may already have joined the worker while the app closed.
+		if race_thread != worker: return
+		worker.wait_to_finish()
+	race_thread = null
+	race_worker_engine = null
 	preparing = false
 	main_button.disabled = false
+	if worker_engine.is_cancelled():
+		_set_editable(true)
+		modal.hide()
+		status_label.text = "Race calculation cancelled. Your setup is unchanged."
+		return
+	engine = worker_engine
 	if not engine.error.is_empty():
 		_set_editable(true)
 		_show_simulation_error(engine.error)
@@ -2530,21 +2582,24 @@ func _start_batch() -> void:
 	replay_button.disabled = true
 	_modal_heading("PAIRED BUILD TEST  /  %d SAMPLES" % sample_count, "Testing your builds…")
 	modal_content.add_child(_label("Using Umalator's matched random samples.\nThis can take a while on a phone.\nThe result applies to these course and trigger assumptions.",18,MUTED))
+	_add_cancel_button()
 	var roster_copy: Array = pending_batch_context.roster
 	var course_copy: Dictionary = pending_batch_context.course
 	var condition_copy: String = pending_batch_context.condition
 	var seed_copy: int = pending_batch_context.seed
 	var count_copy: int = pending_batch_context.sample_count
 	var skill_data_copy: Dictionary = pending_batch_context.get("skill_data", {}).duplicate(true)
+	var worker_engine = RaceEngine.new()
+	worker_engine.skill_data_override = skill_data_copy
+	batch_engine = worker_engine
 	batch_thread = Thread.new()
 	var thread_error: Error = batch_thread.start(func():
-		var batch_engine = RaceEngine.new()
-		batch_engine.skill_data_override = skill_data_copy
-		var result_rows: Array = batch_engine.run_batch(roster_copy,course_copy,condition_copy,seed_copy,count_copy)
-		return {"results":result_rows,"summary":batch_engine.batch_summary,"error":batch_engine.error,"metadata":batch_engine.metadata}
+		var result_rows: Array = worker_engine.run_batch(roster_copy,course_copy,condition_copy,seed_copy,count_copy)
+		return {"results":result_rows,"summary":worker_engine.batch_summary,"error":worker_engine.error,"metadata":worker_engine.metadata}
 	)
 	if thread_error != OK:
 		batch_thread = null
+		batch_engine = null
 		batch_running = false
 		_set_editable(true)
 		main_button.disabled = false

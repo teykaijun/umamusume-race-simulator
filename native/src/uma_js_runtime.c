@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <stdatomic.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -49,8 +50,15 @@ typedef struct {
     char *last_error;
     uint64_t timeout_ms;
     uint64_t deadline_ms;
-    bool interrupted;
+    int interrupt_reason; /* INTERRUPT_NONE, INTERRUPT_TIMEOUT or INTERRUPT_CANCEL */
+    /* Set by cancel() from any thread without taking the mutex. It stays set
+     * until reset(), so a cancel that arrives between calls is not lost.
+     */
+    atomic_int cancel_requested;
 } UmaJsRuntime;
+
+enum { INTERRUPT_NONE, INTERRUPT_TIMEOUT, INTERRUPT_CANCEL };
+static const char CANCELLED_MESSAGE[] = "JavaScript evaluation was cancelled.";
 
 static GDExtensionClassLibraryPtr library;
 static GodotStringName runtime_class;
@@ -90,8 +98,12 @@ static void set_error(UmaJsRuntime *self, const char *message) {
 static int interrupt_js(JSRuntime *rt, void *opaque) {
     (void)rt;
     UmaJsRuntime *self = (UmaJsRuntime *)opaque;
+    if (atomic_load(&self->cancel_requested)) {
+        self->interrupt_reason = INTERRUPT_CANCEL;
+        return 1;
+    }
     if (self->deadline_ms && monotonic_ms() >= self->deadline_ms) {
-        self->interrupted = true;
+        self->interrupt_reason = INTERRUPT_TIMEOUT;
         return 1;
     }
     return 0;
@@ -125,7 +137,9 @@ static bool fresh_context(UmaJsRuntime *self) {
 
 static void capture_exception(UmaJsRuntime *self) {
     JSValue exception = JS_GetException(self->context);
-    if (self->interrupted) {
+    if (self->interrupt_reason == INTERRUPT_CANCEL) {
+        set_error(self, CANCELLED_MESSAGE);
+    } else if (self->interrupt_reason == INTERRUPT_TIMEOUT) {
         set_error(self, "JavaScript evaluation timed out. Increase set_timeout_seconds() for long batches.");
     } else {
         const char *message = JS_ToCString(self->context, exception);
@@ -157,8 +171,9 @@ static char *eval_js(UmaJsRuntime *self, const char *source, size_t source_lengt
     /* Contexts can move between threads serially. Each call refreshes QuickJS's
      * stack base; the per-instance mutex prevents concurrent use of one runtime.
      */
+    if (atomic_load(&self->cancel_requested)) { set_error(self, CANCELLED_MESSAGE); return NULL; }
     JS_UpdateStackTop(self->runtime);
-    self->interrupted = false;
+    self->interrupt_reason = INTERRUPT_NONE;
     self->deadline_ms = monotonic_ms() + self->timeout_ms;
     JSValue result = JS_Eval(self->context, source, source_length, "uma-runtime.js", JS_EVAL_TYPE_GLOBAL);
     if (JS_IsException(result)) {
@@ -194,7 +209,7 @@ static char *eval_js(UmaJsRuntime *self, const char *source, size_t source_lengt
     return copy;
 }
 
-enum { METHOD_INITIALIZE, METHOD_EVALUATE, METHOD_ERROR, METHOD_RESET, METHOD_TIMEOUT };
+enum { METHOD_INITIALIZE, METHOD_EVALUATE, METHOD_ERROR, METHOD_RESET, METHOD_TIMEOUT, METHOD_CANCEL };
 
 static char *godot_utf8(GDExtensionConstStringPtr value, size_t *length) {
     GDExtensionInt count = string_to_utf8(value, NULL, 0);
@@ -212,8 +227,14 @@ static void invoke(UmaJsRuntime *self, int method, GDExtensionConstStringPtr sou
     *boolean = false;
     *text = NULL;
     *length = 0;
+    if (method == METHOD_CANCEL) {
+        /* Deliberately lock-free: the evaluating thread holds the mutex. */
+        atomic_store(&self->cancel_requested, 1);
+        return;
+    }
     mutex_lock(&self->mutex);
     if (method == METHOD_RESET) {
+        atomic_store(&self->cancel_requested, 0);
         fresh_context(self);
     } else if (method == METHOD_TIMEOUT) {
         if (isfinite(seconds) && seconds >= 0.01 && seconds <= 3600.0) {
@@ -310,6 +331,7 @@ static GDExtensionObjectPtr create_instance(void *userdata) {
     UmaJsRuntime *self = (UmaJsRuntime *)calloc(1, sizeof(UmaJsRuntime));
     if (!self) return NULL;
     mutex_init(&self->mutex);
+    atomic_init(&self->cancel_requested, 0);
     self->timeout_ms = 60000;
     fresh_context(self);
     self->object = construct_object(&parent_class);
@@ -392,6 +414,7 @@ static void initialize_extension(void *userdata, GDExtensionInitializationLevel 
     bind_method(METHOD_ERROR, "get_last_error", GDEXTENSION_VARIANT_TYPE_STRING, GDEXTENSION_VARIANT_TYPE_NIL, NULL);
     bind_method(METHOD_RESET, "reset", GDEXTENSION_VARIANT_TYPE_NIL, GDEXTENSION_VARIANT_TYPE_NIL, NULL);
     bind_method(METHOD_TIMEOUT, "set_timeout_seconds", GDEXTENSION_VARIANT_TYPE_NIL, GDEXTENSION_VARIANT_TYPE_FLOAT, "seconds");
+    bind_method(METHOD_CANCEL, "cancel", GDEXTENSION_VARIANT_TYPE_NIL, GDEXTENSION_VARIANT_TYPE_NIL, NULL);
 }
 
 static void deinitialize_extension(void *userdata, GDExtensionInitializationLevel level) {

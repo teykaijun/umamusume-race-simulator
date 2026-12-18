@@ -5,7 +5,15 @@ const FIXED_STEP: float = 1.0 / 30.0
 const STAT_NAMES: Array[String] = ["speed", "stamina", "power", "guts", "wisdom"]
 const STRATEGY_NAMES: Array[String] = ["Front Runner", "Pace Chaser", "Late Surger", "End Closer", "Runaway"]
 const SkillDataStore = preload("res://scripts/skill_data_store.gd")
+const CANCELLED_ERROR: String = "The calculation was cancelled."
+# Seconds the native runtime may spend on one call. Paired batches scale with
+# their sample count so 1,000 samples on a slower phone are not cut off.
+const RACE_TIMEOUT_SECONDS: float = 180.0
+const BATCH_BASE_TIMEOUT_SECONDS: float = 120.0
+const BATCH_SECONDS_PER_SAMPLE: float = 2.0
+const MAX_TIMEOUT_SECONDS: float = 3600.0
 static var _stalls: Dictionary = {}
+static var _stalls_mutex: Mutex = Mutex.new()
 
 # A captured pack keeps a replay or batch on its original data revision.
 # null means current installed data; an empty Dictionary means bundled data.
@@ -27,6 +35,44 @@ var _results: Array = []
 var _all_events: Array = []
 var _event_index: int = 0
 var _duration: float = 0.0
+# cancel() may be called from the main thread while a worker thread calculates.
+var _cancel_mutex: Mutex = Mutex.new()
+var _cancelled: bool = false
+var _runtime: Object = null
+
+
+## Stops a calculation running on another thread. Safe to call at any time.
+func cancel() -> void:
+	_cancel_mutex.lock()
+	_cancelled = true
+	var runtime: Object = _runtime
+	_cancel_mutex.unlock()
+	if runtime != null and runtime.has_method("cancel"):
+		runtime.call("cancel")
+
+
+func is_cancelled() -> bool:
+	_cancel_mutex.lock()
+	var cancelled: bool = _cancelled
+	_cancel_mutex.unlock()
+	return cancelled
+
+
+static func batch_timeout_seconds(count: int) -> float:
+	return clampf(BATCH_BASE_TIMEOUT_SECONDS + float(maxi(count, 0)) * BATCH_SECONDS_PER_SAMPLE, RACE_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS)
+
+
+static func _load_stalls() -> String:
+	_stalls_mutex.lock()
+	var failure: String = ""
+	if _stalls.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/starting-stalls.json"))
+		if parsed is Dictionary and parsed.get("tracks") is Dictionary and parsed.get("default") is Dictionary and parsed.has("reference_width_m") and parsed.has("columns_per_width"):
+			_stalls = parsed
+		else:
+			failure = "The starting-stall data is missing or damaged. Reinstall the app."
+	_stalls_mutex.unlock()
+	return failure
 
 
 func preview(roster: Array, selected_course: Dictionary, selected_condition: String, selected_seed: int) -> void:
@@ -51,8 +97,10 @@ func preview(roster: Array, selected_course: Dictionary, selected_condition: Str
 	var lane_max: float = 11.25
 	var rule: Dictionary = {}
 	if mode == "field":
-		if _stalls.is_empty():
-			_stalls = JSON.parse_string(FileAccess.get_file_as_string("res://data/starting-stalls.json"))
+		var stalls_error: String = _load_stalls()
+		if not stalls_error.is_empty():
+			error = stalls_error
+			return
 		for entry in roster:
 			if entry is Dictionary: sorted_ids.append(int(entry.get("id", sorted_ids.size())))
 		sorted_ids.sort()
@@ -133,6 +181,33 @@ func _call_reference(method: String, request: Dictionary) -> Dictionary:
 	if runtime == null:
 		error = "The reference runtime could not be created."
 		return {}
+	var timeout: float = batch_timeout_seconds(int(request.get("count", 0))) if method == "run_batch" else RACE_TIMEOUT_SECONDS
+	runtime.call("set_timeout_seconds", timeout)
+	# Publish the runtime before checking the flag: cancel() either sees it or
+	# this check sees the flag, so a cancel cannot slip between the two.
+	_cancel_mutex.lock()
+	_runtime = runtime
+	var cancelled_early: bool = _cancelled
+	_cancel_mutex.unlock()
+	if cancelled_early:
+		error = CANCELLED_ERROR
+		_release_runtime()
+		return {}
+	var response: Dictionary = _evaluate_reference(runtime, method, region, bundle_path, request)
+	_release_runtime()
+	if is_cancelled():
+		error = CANCELLED_ERROR
+		return {}
+	return response
+
+
+func _release_runtime() -> void:
+	_cancel_mutex.lock()
+	_runtime = null
+	_cancel_mutex.unlock()
+
+
+func _evaluate_reference(runtime: Object, method: String, region: String, bundle_path: String, request: Dictionary) -> Dictionary:
 	var initialized: bool = bool(runtime.call("initialize", FileAccess.get_file_as_string(bundle_path)))
 	if not initialized:
 		error = "Reference initialization failed: " + str(runtime.call("get_last_error"))

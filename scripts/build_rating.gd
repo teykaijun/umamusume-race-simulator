@@ -5,9 +5,25 @@ const CORE_FIELDS: Array[String] = ["speed", "stamina", "power", "guts", "wisdom
 static var _data: Dictionary = {}
 static var _cache: Dictionary = {}
 
+const TABLE_PATH: String = "res://data/build-rating.json"
+const MAX_TABLE_STAT: int = 2500
+
 static func _tables() -> Dictionary:
-	if _data.is_empty(): _data = JSON.parse_string(FileAccess.get_file_as_string("res://data/build-rating.json"))
+	if _data.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLE_PATH))
+		if tables_valid(parsed):
+			_data = parsed
+		else:
+			push_warning("Build rating tables are missing or damaged: " + TABLE_PATH)
+			# An empty profile set yields "—" grades instead of a script error.
+			return {"profiles": {}, "stat_scores": [], "unavailable": true}
 	return _data
+
+static func tables_valid(parsed: Variant) -> bool:
+	return parsed is Dictionary and parsed.get("profiles") is Dictionary and parsed.get("stat_scores") is Array and parsed.stat_scores.size() > MAX_TABLE_STAT
+
+static func available() -> bool:
+	return not bool(_tables().get("unavailable", false))
 
 static func signature(build: Dictionary) -> String:
 	var core: Dictionary = {}
@@ -45,9 +61,11 @@ static func calculate(build: Dictionary, region: String = "global") -> Dictionar
 	var profile: Dictionary = _tables().profiles.get(region, {})
 	var notes: PackedStringArray = ["Estimate from bundled rating tables. Full aptitude sheets are not recorded: every distance-tagged skill uses the entered distance grade, and every style-tagged skill uses the entered strategy grade."]
 	var stat_points: int = 0
+	var tables: Dictionary = _tables()
+	if bool(tables.get("unavailable", false)): notes.append("The bundled rating tables could not be read, so this estimate is unavailable. Reinstall the app or enter the in-game rating.")
 	for stat in ["speed", "stamina", "power", "guts", "wisdom"]:
 		var value: int = int(build.get(stat, 0))
-		stat_points += int(_tables().stat_scores[clampi(value, 0, 2500)])
+		if tables.stat_scores.size() > MAX_TABLE_STAT: stat_points += int(tables.stat_scores[clampi(value, 0, MAX_TABLE_STAT)])
 		if value > 2500: notes.append("%s exceeds the 2,500-stat rating table; its estimate is capped at 2,500. Enter the in-game rating for this build." % str(stat).capitalize())
 	var missing: PackedStringArray = []
 	var groups: Dictionary = {}

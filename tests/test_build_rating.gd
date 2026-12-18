@@ -25,12 +25,18 @@ func _run() -> void:
 		if arg.begins_with("--test-size="):
 			var dimensions: PackedStringArray = arg.trim_prefix("--test-size=").split("x")
 			root.size = Vector2i(int(dimensions[0]), int(dimensions[1]))
+	_test_table_validation()
 	_test_calculation()
 	_test_grade_boundaries()
 	_test_race_independence()
 	await _test_editor_and_storage()
 	print("%s: %d build grade/rating checks" % ["PASS" if failures == 0 else "FAIL", checks])
 	quit(0 if failures == 0 else 1)
+
+func _test_table_validation() -> void:
+	_expect(Rating.available(), "Bundled rating tables load and validate")
+	for damaged in [null, "", [], {}, {"profiles": {}}, {"profiles": {}, "stat_scores": [1, 2, 3]}, {"profiles": [], "stat_scores": range(2501)}]:
+		_expect(not Rating.tables_valid(damaged), "Damaged rating tables are rejected instead of crashing: " + str(damaged).left(40))
 
 func _test_calculation() -> void:
 	var build: Dictionary = Data.default_roster()[0]

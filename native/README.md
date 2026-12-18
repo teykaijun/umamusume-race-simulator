@@ -17,6 +17,10 @@ API:
 - `reset()`: replace context with an empty one.
 - `set_timeout_seconds(seconds: float)`: 0.01–3600 seconds per evaluation;
   default 60 seconds. Each instance has a 512 MiB allocation limit.
+- `cancel()`: thread-safe and lock-free. Interrupts the evaluation running on
+  another thread, which then fails with a "cancelled" error. Cancellation
+  stays in effect, so later `initialize`/`evaluate` calls also fail, until
+  `reset()`. A cancel issued before evaluation starts is therefore not lost.
 
 An empty string can be a valid result; check `get_last_error()` to distinguish
 failure. Promises are rejected; the bridge is intentionally synchronous. Always

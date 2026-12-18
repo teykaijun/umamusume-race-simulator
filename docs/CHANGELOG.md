@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- Calculate single races on a worker thread so the app keeps drawing while the simulator loads, instead of stalling the UI (and risking an Android "not responding" prompt).
+- Add **Cancel calculation** to the race and paired-comparison progress dialogs. Closing the app during a calculation now interrupts it instead of waiting for it to finish.
+- Scale the native time limit for paired comparisons with the sample count (120 s + 2 s per sample, up to one hour), so 1,000-sample batches on slower phones are no longer cut off after 60 s. Single races allow 180 s.
+- The native runtime gains a thread-safe `cancel()` method; Windows and Android libraries are rebuilt.
+- Missing or damaged starting-stall or rating tables now show a clear message instead of causing a script error.
+
 ## 0.8.3 — Field traffic and pressure skills, 2026-12-10
 
 - Correct passing-target acquisition and retention, side clearance, the final-corner route and cooldown searches. A runner can take an open inside path around a pack.
