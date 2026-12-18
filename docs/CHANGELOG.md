@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+- **Rushed lottery matches the game:** the chance is compared with an integer draw from 0–99, so a fractional chance acts as its ceiling (for example 13.26% at 600 Wit behaves as 14%). Applies to shared races and paired comparisons in both regions. See the [December 2026 mechanics check](MECHANICS-VERIFICATION-2026-12.md), which also lists the open data and JP gaps.
+- **Redesigned replay visuals.** Runners are new original anime-style characters built from smooth swept and ellipsoid geometry: a two-band cel shader with tinted shadows, rim light, a hair highlight ring and distance-limited outlines; drawn faces with gradient irises, highlights, brows, blush and blinking; five hairstyles, horse ears (some with an ear cover), a flowing tail, racing-silk jersey patterns (hoops, sash, chevrons, braces, panels), pleated skirts, knee socks, shoes and a back number cloth. No Cygames models, textures or character designs are used. [Visual design notes](ANIMATION-RESEARCH.md#v09-visual-redesign)
+- Stronger running posture: more forward lean that grows into the final section, a fuller arm pump, ears that pin back with effort and droop with fatigue, and hair and tail that stream back with speed. An active skill now shows a gold light column as well as the ground ring.
+- New venue look: gradient sky with cel clouds, broadcast-style turf mowing stripes and harrowed dirt, chunky white rails with a hedge, a second inner/outer course, red-and-white distance poles, a goal post, a three-tier grandstand with a crowd, a big infield screen and brighter scenery. Linear tonemapping with mild glow keeps colours saturated.
+- The broadcast camera in shared-field races follows the selected runner and the runners within 9 m of them, like a TV tracking shot, instead of shrinking the whole strung-out field to fit.
+
 ## 0.8.4 — Responsive calculations and cancellation, 2026-12-19
 
 - Calculate single races on a worker thread so the app keeps drawing while the simulator loads, instead of stalling the UI (and risking an Android "not responding" prompt).
@@ -7,11 +15,6 @@
 - Scale the native time limit for paired comparisons with the sample count (120 s + 2 s per sample, up to one hour), so 1,000-sample batches on slower phones are no longer cut off after 60 s. Single races allow 180 s.
 - The native runtime gains a thread-safe `cancel()` method; Windows and Android libraries are rebuilt.
 - Missing or damaged starting-stall or rating tables now show a clear message instead of causing a script error.
-- **Rushed lottery matches the game:** the chance is compared with an integer draw from 0–99, so a fractional chance acts as its ceiling (for example 13.26% at 600 Wit behaves as 14%). Applies to shared races and paired comparisons in both regions. See the [December 2026 mechanics check](MECHANICS-VERIFICATION-2026-12.md), which also lists the open data and JP gaps.
-- **Redesigned replay visuals.** Runners are new original anime-style characters built from smooth swept and ellipsoid geometry: a two-band cel shader with tinted shadows, rim light, a hair highlight ring and distance-limited outlines; drawn faces with gradient irises, highlights, brows, blush and blinking; five hairstyles, horse ears (some with an ear cover), a flowing tail, racing-silk jersey patterns (hoops, sash, chevrons, braces, panels), pleated skirts, knee socks, shoes and a back number cloth. No Cygames models, textures or character designs are used. [Visual design notes](ANIMATION-RESEARCH.md#v09-visual-redesign)
-- Stronger running posture: more forward lean that grows into the final section, a fuller arm pump, ears that pin back with effort and droop with fatigue, and hair and tail that stream back with speed. An active skill now shows a gold light column as well as the ground ring.
-- New venue look: gradient sky with cel clouds, broadcast-style turf mowing stripes and harrowed dirt, chunky white rails with a hedge, a second inner/outer course, red-and-white distance poles, a goal post, a three-tier grandstand with a crowd, a big infield screen and brighter scenery. Linear tonemapping with mild glow keeps colours saturated.
-- The broadcast camera in shared-field races follows the selected runner and the runners within 9 m of them, like a TV tracking shot, instead of shrinking the whole strung-out field to fit.
 
 ## 0.8.3 — Field traffic and pressure skills, 2026-12-10
 
