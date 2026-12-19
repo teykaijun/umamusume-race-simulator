@@ -1,9 +1,8 @@
 # Building Uma Race Studio
 
-Version **0.8.4** uses **Godot 4.5.2 stable**, GDScript, the Compatibility renderer,
-and a native QuickJS-NG 0.17.0 bridge. The unreleased source switches to Forward+
-on Windows and Mobile on Android, with automatic fallback to Compatibility (see
-[Renderers](#renderers)), and loads VRM characters with the vendored `addons/`
+Version **0.9.0** uses **Godot 4.5.2 stable**, GDScript and a native QuickJS-NG
+0.17.0 bridge. It renders with Forward+ on Windows and Mobile on Android, with
+automatic fallback to Compatibility (see [Renderers](#renderers)), and loads VRM characters with the vendored `addons/`
 (see [Character models](CHARACTER-MODELS.md)). Windows and Android execute the same pinned
 upstream Umalator JavaScript engine bundles. The Windows package contains an EXE
 with embedded game resources plus its required native DLL. Android is a
@@ -36,7 +35,7 @@ flag changes, rebuild with `tools/build-native.ps1 -Target all`. A successful
 Godot exit code is also checked against its log; script or resource errors stop
 the build instead of producing a misleading successful release.
 
-The deliverable is `builds/UmaRaceStudio-Windows-v0.8.4.zip`. Keep its EXE,
+The deliverable is `builds/UmaRaceStudio-Windows-v0.9.0.zip`. Keep its EXE,
 `uma_js_runtime.windows.x86_64.dll`, licenses and documentation together.
 Windows 64-bit and an OpenGL 3.3
 capable graphics driver are required. No separate Godot installation is needed
@@ -98,7 +97,7 @@ The Global course travel metrics are checked in. To reproduce them, use the nume
 ```powershell
 node simulation/test_field_coverage.mjs --region global --output builds/skill-coverage/execution-global-v0.8.3.json
 node simulation/test_field_coverage.mjs --region jp --output builds/skill-coverage/execution-jp-v0.8.3.json
-python tools/verify-release-payload.py 0.8.4 0.8.3
+python tools/verify-release-payload.py 0.9.0 0.8.3
 ```
 
 The scenario file picker uses Godot's [FileDialog API](https://docs.godotengine.org/en/4.5/classes/class_filedialog.html). Android 10+ native selection returns local paths in the 4.5 implementation; named private saves and JSON copy/paste work independently of that picker. No broad external-storage permission is requested. Physical Android file-provider behavior needs device testing.
@@ -169,6 +168,16 @@ also runs the field UI checks. These tests establish consistency of the document
 community model; they do not establish exact official-game behavior. To validate
 an exported executable, the field parity script accepts
 `-- --field-fixture=<absolute fixture path>`.
+
+The v0.9.0 packages were exported with the official Godot 4.5.2 Linux editor and
+the official, SHA-512 checked export templates, through the same build-common
+checks and `tools/package.ps1` under PowerShell 7.6. Godot on Linux cannot load
+the Windows/Android-only extension in the editor. It logs that it found no
+`linux.x86_64` library, and only that message was allowed in the build logs.
+The extension file and native libraries ship unchanged. The APK passes v2/v3
+signature, 16 KiB alignment, package, SDK, ABI and Vulkan-feature checks. The
+game pack inside the EXE starts under Forward+ without script errors. The EXE
+itself was not launched on Windows, and no physical Android device was tested.
 
 For v0.6.1, native source-mode checks pass 2,429,725 field and 221,358 paired
 checks with zero numerical discrepancy. Both exports completed and Android

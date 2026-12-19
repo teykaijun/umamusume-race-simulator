@@ -1,6 +1,6 @@
 <# Assemble versioned Windows/source ZIPs, notices, quick start and SHA-256 hashes. #>
 [CmdletBinding()]
-param([ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string]$Version = '0.8.4')
+param([ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')][string]$Version = '0.9.0')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'build-common.ps1')

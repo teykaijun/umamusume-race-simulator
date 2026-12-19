@@ -499,7 +499,7 @@ func _build_header() -> void:
 	details.add_child(course_detail)
 	row.add_child(details)
 	_spacer(row)
-	var badge = _label("v0.8.4", 12, ACCENT)
+	var badge = _label("v0.9.0", 12, ACCENT)
 	row.add_child(badge)
 	skill_updates_button = _button("Skill data", _show_skill_updates)
 	row.add_child(skill_updates_button)

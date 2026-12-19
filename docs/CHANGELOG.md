@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.9.0 — New look, renderers and VRoid characters, 2026-12-19
 
 - **Rushed lottery matches the game:** the chance is compared with an integer draw from 0–99, so a fractional chance acts as its ceiling (for example 13.26% at 600 Wit behaves as 14%). Applies to shared races and paired comparisons in both regions. See the [December 2026 mechanics check](MECHANICS-VERIFICATION-2026-12.md), which also lists the open data and JP gaps.
 - **Redesigned replay visuals.** Runners are new original anime-style characters built from smooth swept and ellipsoid geometry: a two-band cel shader with tinted shadows, rim light, a hair highlight ring and distance-limited outlines; drawn faces with gradient irises, highlights, brows, blush and blinking; five hairstyles, horse ears (some with an ear cover), a flowing tail, racing-silk jersey patterns (hoops, sash, chevrons, braces, panels), pleated skirts, knee socks, shoes and a back number cloth. No Cygames models, textures or character designs are used. [Visual design notes](ANIMATION-RESEARCH.md#v09-visual-redesign)

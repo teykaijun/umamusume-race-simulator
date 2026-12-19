@@ -30,14 +30,14 @@ Get the latest builds from the **[Releases page](https://github.com/teykaijun/um
 
 | Platform | File | Requirements |
 | --- | --- | --- |
-| **Windows** | `UmaRaceStudio-Windows-v0.8.4.zip` | Windows 10/11 64-bit with an OpenGL 3.3 graphics driver |
-| **Android** | `UmaRaceStudio-Android-v0.8.4.apk` | Android 7.0+ (API 24), ARM64 or ARMv7, OpenGL ES 3.0, landscape |
-| **Source** | `UmaRaceStudio-Source-v0.8.4.zip` | Corresponding source for the GPL, including pinned upstream code |
+| **Windows** | `UmaRaceStudio-Windows-v0.9.0.zip` | Windows 10/11 64-bit; Vulkan or Direct3D 12 for the best look, OpenGL 3.3 at minimum |
+| **Android** | `UmaRaceStudio-Android-v0.9.0.apk` | Android 7.0+ (API 24), ARM64 or ARMv7, Vulkan (OpenGL ES 3.0 fallback), landscape |
+| **Source** | `UmaRaceStudio-Source-v0.9.0.zip` | Corresponding source for the GPL, including pinned upstream code |
 
 Each release includes `SHA256SUMS.txt` for checking the downloads:
 
 ```powershell
-Get-FileHash .\UmaRaceStudio-Windows-v0.8.4.zip -Algorithm SHA256
+Get-FileHash .\UmaRaceStudio-Windows-v0.9.0.zip -Algorithm SHA256
 ```
 
 **Windows:** extract the whole ZIP and run `UmaRaceStudio.exe`. Keep `uma_js_runtime.windows.x86_64.dll` next to the EXE. The executable is unsigned, so SmartScreen may ask for confirmation (**More info → Run anyway**).
@@ -191,12 +191,12 @@ More detail:
 
 ## 📝 Changelog
 
-See **[docs/CHANGELOG.md](docs/CHANGELOG.md)**. Highlights of **v0.8.4**:
+See **[docs/CHANGELOG.md](docs/CHANGELOG.md)**. Highlights of **v0.9.0**:
 
-- Races calculate in the background, so the app stays responsive (no Android "not responding" prompt).
-- A **Cancel calculation** button for races and paired comparisons. Closing the app stops a running calculation.
-- 1,000-sample comparisons on slower phones are no longer cut off by a 60-second limit.
-- Damaged data files show a clear message instead of a script error.
+- Redesigned original anime-style runners, venue and replay camera, with stronger running animation.
+- New renderers: Forward+ on Windows and Mobile (Vulkan) on Android, falling back to OpenGL automatically.
+- **VRoid / VRM characters:** give any runner a VRM model (**Builds → Look**). A CC0 sample runner is bundled, and you can import your own.
+- The Rushed lottery now rounds its chance the way the game does.
 
 ## 🤝 Contributing
 
